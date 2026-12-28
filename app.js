@@ -218,7 +218,7 @@ function renderCalendar(){
   html+=`<div class="week-row" style="--work-lanes:${totalLanes};--work-reserve:${reserve}px"><div class="week-marker" aria-label="Settimana ${weekNumber}">sett. ${weekNumber}</div>`;
   for(const day of days){
    const iso=day.iso,inMonth=day.date.getMonth()===m;
-   const holiday=nationalHolidays(day.date.getFullYear()).has(iso);const holidayName=holiday?italianHolidayName(iso):'';html+=`<div class="day ${inMonth?'':'other'} ${iso===todayISO()?'today':''} ${holiday?'holiday':''}" data-date="${iso}" ${holiday?`title="${holidayName}"`:''}><div class="daynum">${(day.date.getDate()===1||day.date.getDate()===new Date(day.date.getFullYear(),day.date.getMonth()+1,0).getDate())?`${day.date.getDate()}-${day.date.toLocaleDateString('it-IT',{month:'long'}).toLowerCase()}-${day.date.getFullYear()}`:day.date.getDate()}</div>`;
+   const holiday=nationalHolidays(day.date.getFullYear()).has(iso);const holidayName=holiday?italianHolidayName(iso):'';html+=`<div class="day ${inMonth?'':'other'} ${iso===todayISO()?'today':''} ${holiday?'holiday':''}" data-date="${iso}" ${holiday?`title="${holidayName}"`:''}><div class="daynum">${(day.date.getDate()===1||day.date.getDate()===new Date(day.date.getFullYear(),day.date.getMonth()+1,0).getDate())?`${day.date.getDate()}<span class="daylong">-${day.date.toLocaleDateString('it-IT',{month:'long'}).toLowerCase()}-${day.date.getFullYear()}</span>`:day.date.getDate()}</div>`;
    db.commitments.filter(c=>c.date===iso).forEach(c=>{const cat=db.categories.find(x=>x.id===c.categoryId);html+=`<button class="eventbar commitment" style="border-left:4px solid ${safeColor(cat?.color||'#3978a8')}" data-open-commit="${escapeHTML(c.id)}">${escapeHTML(c.title)}</button>`;});
    html+='</div>';
   }
@@ -228,7 +228,7 @@ function renderCalendar(){
    const isFerie=(w.workType||'lavoro')==='ferie';
    const barColor=isFerie?'rgba(211,47,47,.13)':safeColor(w.color||'#1976D2');
    const textColor=isFerie?FERIE_COLOR:readableTextColor(barColor);
-   html+=`<button class="eventbar workbar-segment ${isFerie?'ferie-workbar':''}" style="background:${barColor};color:${textColor};left:${seg.firstCol*100/7}%;width:${(seg.lastCol-seg.firstCol+1)*100/7}%;bottom:${4+(totalLanes-1-seg.lane)*22}px" data-open-work="${escapeHTML(w.id)}" title="${escapeHTML((prefix?prefix+' ':'')+w.title)}">${seg.showLabel&&prefix?`<strong class="work-type-prefix">${prefix}</strong>`:''}${seg.showLabel?escapeHTML(w.title):''}${seg.showLabel&&w.startTime&&w.endTime?` <span class="workbar-time">· ${escapeHTML(w.startTime)}–${escapeHTML(w.endTime)}</span>`:''}</button>`;
+   html+=`<button class="eventbar workbar-segment ${isFerie?'ferie-workbar':''}" style="background:${barColor};color:${textColor};left:${seg.firstCol*100/7}%;width:${(seg.lastCol-seg.firstCol+1)*100/7}%;bottom:calc(4px + ${totalLanes-1-seg.lane} * var(--lane-h,22px))" data-open-work="${escapeHTML(w.id)}" title="${escapeHTML((prefix?prefix+' ':'')+w.title)}">${seg.showLabel&&prefix?`<strong class="work-type-prefix">${prefix}</strong>`:''}${seg.showLabel?escapeHTML(w.title):''}${seg.showLabel&&w.startTime&&w.endTime?` <span class="workbar-time">· ${escapeHTML(w.startTime)}–${escapeHTML(w.endTime)}</span>`:''}</button>`;
   });
   activeExtensions.forEach(seg=>{
    const w=seg.work,prefix=workTypePrefixes[w.workType||'lavoro']||'';
@@ -237,11 +237,12 @@ function renderCalendar(){
    const textColor=isFerie?FERIE_COLOR:readableTextColor(barColor);
    const activityNames=[...(w.tasks||[]).filter(a=>(a.startDate||a.date||'')<=seg.end&&(a.endDate||a.date||a.startDate||'')>=seg.start).map(a=>a.text||'Attività giornaliera'),...(w.extraActivities||[]).filter(a=>(a.startDate||a.date||'')<=seg.end&&(a.endDate||a.date||a.startDate||'')>=seg.start).map(a=>a.title||'Attività extra commessa')];
    const title=(prefix?prefix+' ':'')+w.title;
-   html+=`<button class="eventbar workbar-segment activity-extension-segment ${isFerie?'ferie-workbar':''}" style="background:${barColor};color:${textColor};left:${seg.firstCol*100/7}%;width:${(seg.lastCol-seg.firstCol+1)*100/7}%;bottom:${4+(totalLanes-1-seg.lane)*22}px" data-open-work="${escapeHTML(w.id)}" title="${escapeHTML(title+' · '+activityNames.join(', '))}">${prefix?`<strong class="work-type-prefix">${prefix}</strong>`:''}${escapeHTML(w.title)}</button>`;
+   html+=`<button class="eventbar workbar-segment activity-extension-segment ${isFerie?'ferie-workbar':''}" style="background:${barColor};color:${textColor};left:${seg.firstCol*100/7}%;width:${(seg.lastCol-seg.firstCol+1)*100/7}%;bottom:calc(4px + ${totalLanes-1-seg.lane} * var(--lane-h,22px))" data-open-work="${escapeHTML(w.id)}" title="${escapeHTML(title+' · '+activityNames.join(', '))}">${prefix?`<strong class="work-type-prefix">${prefix}</strong>`:''}${escapeHTML(w.title)}</button>`;
   });
   html+='</div>';
  }
  $('#calendar').innerHTML=html;
+ $('#calendar').style.setProperty('--weeks',weekCount);
  $('#calendar').querySelectorAll('[data-open-work]').forEach(b=>b.onclick=()=>{if(Date.now()<(window.__dragClickBlock||0))return;showWork(b.dataset.openWork);});
  $('#calendar').querySelectorAll('[data-open-commit]').forEach(b=>b.onclick=()=>{if(Date.now()<(window.__dragClickBlock||0))return;editItem('commitment',b.dataset.openCommit);});
  $('#calendar').querySelectorAll('.day').forEach(cell=>cell.onclick=e=>{if(e.target.closest('button'))return;openDaySummary(cell.dataset.date);});
