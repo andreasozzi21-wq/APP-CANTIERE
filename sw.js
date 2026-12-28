@@ -1,8 +1,8 @@
-const CACHE='app-cantiere-v0111-iphone4';
+const CACHE='app-cantiere-v0111-iphone5';
 const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./notebook-icon.png','./calendar-icon.png','./helmet-icon.png','./gear-icon.png','./app-icon-180.png','./app-icon-192.png','./app-icon-512.png'];
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES)));
+  event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(FILES.map(file=>new Request(file,{cache:'reload'})))));
   self.skipWaiting();
 });
 
