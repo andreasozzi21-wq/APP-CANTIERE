@@ -563,3 +563,7 @@ button:disabled{
  #detailBody .extra-taskrow>.taskrow-main,#detailBody .daily-taskrow>.taskrow-main{flex:1 1 0;min-width:0;}
  #detailBody .extra-taskrow .taskrow-actions,#detailBody .daily-taskrow .taskrow-actions{width:auto;flex:0 0 auto;}
 }
+
+/* Barra pronta per lo spostamento dopo la pressione prolungata. */
+.calendar .eventbar{-webkit-touch-callout:none;}
+.calendar .eventbar.drag-armed{outline:3px solid #e09a43;outline-offset:1px;filter:brightness(1.15);z-index:6;}
