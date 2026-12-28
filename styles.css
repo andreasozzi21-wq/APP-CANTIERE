@@ -1,0 +1,513 @@
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#1c2933;background:#f3f5f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}.topbar{background:#172b3a;color:white;padding:22px max(18px,calc((100vw - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:14px}.eyebrow{font-size:10px;letter-spacing:1.6px;color:#a8bdca;font-weight:700}h1{font-size:23px;margin:4px 0 0;letter-spacing:.3px}main{max-width:1180px;margin:auto;padding:20px 18px 48px}.tabs{display:flex;gap:7px;overflow:auto;border-bottom:1px solid #dce2e6;margin-bottom:20px}.tab{border:0;background:transparent;padding:12px 15px;color:#65737d;font-weight:650;white-space:nowrap;border-bottom:3px solid transparent}.tab.active{color:#172b3a;border-color:#e09a43}.view.hidden,.hidden{display:none!important}.monthbar{display:flex;align-items:center;gap:12px;margin:4px 0 14px}.monthbar h2{font-size:20px;text-transform:capitalize;min-width:190px;margin:0}.iconbtn{border:1px solid #d9e0e4;background:white;border-radius:10px;width:36px;height:36px;font-size:23px;color:#263c4b}.subtle,.secondary,.primary,.danger,.filelabel{border:0;border-radius:9px;padding:10px 14px;font-weight:650;cursor:pointer;font-size:13px}.subtle,.secondary,.filelabel{background:#e8edf0;color:#263c4b}.primary{background:#e09a43;color:#172b3a}.danger{background:#f8e6e3;color:#a33b2f}.legend{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 16px}.legend span{font-size:11px;color:#586771;display:flex;align-items:center;gap:6px}.dot{width:9px;height:9px;border-radius:3px;display:inline-block}.calendar-wrap{overflow-x:auto;background:white;border:1px solid #dfe5e8;border-radius:13px}.calendar{min-width:720px;display:grid;grid-template-columns:repeat(7,minmax(90px,1fr))}.weekday{padding:10px 7px;text-align:center;background:#f8fafb;color:#74818a;font-size:11px;font-weight:700;border-bottom:1px solid #e6ebee;border-right:1px solid #edf0f2}.day{min-height:112px;border-right:1px solid #edf0f2;border-bottom:1px solid #edf0f2;padding:6px;position:relative}.day:nth-child(7n){border-right:0}.day.other{background:#fafbfc;color:#aab3b9}.day.today{background:#fffaf2}.daynum{font-size:11px;font-weight:700;margin:0 0 7px 2px;color:#65737d}.today .daynum{color:#bd7625}.eventbar{display:block;width:100%;border:0;text-align:left;border-radius:5px;padding:4px 5px;margin:3px 0;color:white;font-size:10px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.eventbar.commitment{border:1px solid #d6e0e7;color:#243b4b;background:#e8f0f5}.hint,.small{font-size:12px;color:#78858d}.section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px}.section-head h2{margin:0 0 4px;font-size:21px}.section-head p{margin:0;color:#78858d;font-size:13px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.workcard,.panel{background:white;border:1px solid #e0e6e9;border-radius:12px;padding:15px}.workcard h3,.panel h3{margin:0 0 7px;font-size:15px}.workcard p,.panel p{font-size:12px;color:#72808a;margin:5px 0}.cardtop{display:flex;justify-content:space-between;gap:10px}.pill{font-size:10px;border-radius:20px;padding:4px 8px;background:#edf2f4;color:#51616b}.progress{height:5px;background:#edf0f2;border-radius:8px;margin:12px 0 8px;overflow:hidden}.progress i{height:100%;display:block;background:#4f9a78}.cardactions{display:flex;gap:8px;margin-top:12px}.cardactions button{font-size:11px}.panel{margin:12px 0}.inlineform,.actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}input,textarea,select{font:inherit;border:1px solid #d8e0e4;border-radius:8px;padding:10px;background:white;min-width:0;width:100%;color:#24333d}input[type=color]{width:44px;height:38px;padding:3px}.inlineform input:first-child{max-width:240px}.filelabel input{display:none}.fields{display:grid;gap:11px;margin:15px 0}.field label{display:block;font-size:12px;font-weight:700;color:#5e6d76;margin-bottom:5px}.field textarea{min-height:75px;resize:vertical}.fieldrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.dialog-head h2{font-size:19px;margin:0}.dialog-actions{display:flex;align-items:center;gap:8px;margin-top:18px}.dialog-actions span{flex:1}dialog{border:0;border-radius:15px;padding:20px;width:min(520px,calc(100% - 24px));box-shadow:0 18px 60px #10233140}dialog::backdrop{background:#10233188}#detailBody{margin-top:15px}.taskrow{display:flex;align-items:flex-start;gap:9px;padding:8px 0;border-bottom:1px solid #edf0f2;font-size:13px}.taskrow input{width:auto;margin-top:2px}.taskrow.done span{text-decoration:none;color:inherit}.taskmeta{font-size:11px;color:#7a8790;margin-top:3px}.categoryrow{display:flex;align-items:center;gap:8px;padding:7px 0}.categoryrow span:nth-child(2){flex:1;font-size:13px}footer{text-align:center;color:#98a3aa;font-size:10px;padding:18px}@media(max-width:600px){.topbar{padding:17px 15px}h1{font-size:20px}.topbar .primary{padding:9px 11px}main{padding:14px 12px 35px}.section-head{align-items:flex-start;flex-direction:column}.monthbar h2{min-width:0;flex:1;font-size:18px}.day{min-height:94px}.dialog-actions{flex-wrap:wrap}.dialog-actions span{display:none}.dialog-actions button{flex:1}.fieldrow{grid-template-columns:1fr 1fr}}
+/* Barre lavori continue per settimana: nessuna modifica a font o date. */
+.week-row{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(90px,1fr));position:relative;min-width:720px;}
+/* Allinea le colonne di ogni settimana alle stesse tracce della griglia principale: le linee verticali proseguono senza disallineamenti tra le settimane. */
+@supports (grid-template-columns: subgrid){.week-row{grid-template-columns:subgrid;}}
+.week-row .day{min-height:112px;padding-top:18px;padding-bottom:calc(var(--work-reserve,8px) + 6px);}
+.week-row .week-marker{position:absolute;z-index:3;top:0;left:0;width:100%;height:12px;line-height:11px;padding-left:8px;background:rgba(225,230,234,.92);border-bottom:1px solid rgba(130,140,150,.78);color:#56616a;font-family:inherit;font-size:11px;font-weight:700;box-sizing:border-box;pointer-events:none;}
+.workbar-segment{position:absolute;z-index:2;height:20px;margin:0;border-radius:6px;padding:3px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;clip-path:inset(0 2px round 6px);}
+
+/* Evidenziazione weekend: rosso leggero, con separatore della stessa misura delle altre giornate. */
+.weekday:nth-child(6),
+.weekday:nth-child(7),
+.week-row .day:nth-child(7),
+.week-row .day:nth-child(8){background-color:rgba(230,38,54,.07);}
+.weekday:nth-child(6),
+.week-row .day:nth-child(7){border-right:1px solid #e32636;}
+.weekday:nth-child(7){border-right:0;}
+
+/* Finestra di inserimento lavoro: dimensioni maggiorate del 50%, senza alterare gli altri popup. */
+#editor.work-editor{width:min(780px,calc(100% - 24px));height:min(660px,calc(100dvh - 40px));max-height:calc(100dvh - 40px);overflow-y:auto;}
+
+/* Popup attività aggiuntiva: stessa dimensione della finestra di inserimento lavoro. */
+#activityDialog[open]{position:fixed!important;inset:0!important;left:0!important;top:0!important;right:0!important;bottom:0!important;margin:0!important;width:100vw!important;max-width:none!important;height:100vh!important;height:100dvh!important;max-height:100vh!important;max-height:100dvh!important;border-radius:0!important;padding:clamp(16px,3vw,32px)!important;overflow-y:auto!important;transform:none!important;}
+#activityDialog form{min-height:100%;display:flex;flex-direction:column;}
+#activityDialog .fields{flex:1;width:100%;margin-top:0!important;}
+#activityDialog .dialog-actions{margin-top:auto;padding-top:18px;}
+#activityNotes{min-height:min(38vh,360px);}
+
+/* Selettore data personalizzato: pannello ampio nella colonna del relativo campo (meta' popup). */
+.date-picker-field{position:relative;min-width:0;}
+.date-display{cursor:pointer;background:#fff;min-height:42px;}
+.date-display:focus{outline:2px solid #e09a43;outline-offset:1px;}
+.date-picker-panel{width:100%;margin-top:8px;padding:10px;border:1px solid #d8e0e4;border-radius:10px;background:#fff;box-shadow:0 8px 22px #10233118;}
+.date-picker-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px;}
+.date-picker-head strong{text-transform:capitalize;font-size:13px;color:#263c4b;text-align:center;}
+.date-picker-head button{padding:5px 10px;font-size:18px;line-height:1;}
+.date-picker-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;}
+.date-picker-weekday{font-size:10px;font-weight:700;color:#687781;padding:5px 0;}
+.date-picker-empty{min-height:32px;}
+.date-picker-day{border:0;border-radius:7px;background:#f4f6f7;color:#263c4b;min-height:34px;padding:4px 0;font:inherit;font-size:12px;cursor:pointer;}
+.date-picker-day:hover{background:#e8edf0;}
+.date-picker-day.selected{background:#e09a43;color:#172b3a;font-weight:750;}
+@media(max-width:600px){.date-picker-panel{padding:7px;}.date-picker-grid{gap:2px;}.date-picker-day{min-height:31px;font-size:11px;}}
+
+/* Sigla della tipologia lavoro nella barra del calendario. */
+.work-type-prefix{font-weight:800;margin-right:4px;}
+
+/* Selezione tipologia lavoro: opzioni sempre visibili, una sola selezionabile. */
+.work-type-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}
+.work-type-option{border:1px solid #d8e0e4;border-radius:8px;background:#f7f9fa;color:#344651;padding:10px 8px;min-height:40px;font:inherit;font-size:12px;font-weight:750;letter-spacing:.2px;text-align:center;cursor:pointer;transition:background .12s,border-color .12s,color .12s;}
+.work-type-option:hover{background:#edf1f3;border-color:#b9c5cc;}
+.work-type-option.selected{background:#fbeedc;border:2px solid #e09a43;color:#704714;padding:9px 7px;box-shadow:inset 0 0 0 1px #e09a4340;}
+.work-type-option:focus-visible{outline:2px solid #e09a43;outline-offset:2px;}
+@media(max-width:600px){.work-type-options{gap:6px;}.work-type-option{padding:9px 5px;font-size:11px;}}
+
+/* Tavolozza colori del singolo lavoro: 24 campioni in ordine caldo-freddo. */
+.work-color-palette{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;max-width:440px;margin-top:8px;}
+.work-color-swatch{width:100%;height:34px;min-width:0;padding:0;border:2px solid rgba(30,45,55,.16);border-radius:7px;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18);}
+.work-color-swatch:hover{transform:translateY(-1px);border-color:#263c4b;}
+.work-color-swatch.selected{outline:3px solid #263c4b;outline-offset:2px;border-color:#fff;}
+.work-color-swatch:disabled{opacity:.35;cursor:not-allowed;transform:none;}
+.work-color-hint{margin:7px 0 0;font-size:11px;color:#78858d;}
+.work-color-field.is-locked .work-color-palette{opacity:.55;}
+.workbar-segment.ferie-workbar{border:1px solid rgba(211,47,47,.35);font-weight:750;}
+@media(max-width:600px){.work-color-palette{grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;}.work-color-swatch{height:32px;}}
+
+/* Orari per presa visione, offerte e riunioni: controlli a quarti d'ora. */
+.work-time-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.work-time-row>div{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:5px;}
+.work-time-row select{padding:9px 6px;text-align:center;}
+.time-caption{grid-column:1/-1;font-size:11px;font-weight:700;color:#687781;margin-bottom:3px;}
+.workbar-time{font-size:9px;font-weight:750;white-space:nowrap;}
+@media(max-width:600px){.work-time-row{gap:8px;}.work-time-row select{padding:8px 3px;font-size:12px;}}
+
+/* Festività nazionali: stesso sfondo e separatori rossi del fine settimana. */
+.week-row .day.holiday{background-color:rgba(230,38,54,.07);border-right:1px solid #e32636;}
+/* Evidenzia anche il confine che precede una festività, così i giorni consecutivi
+   restano visivamente separati come sabato e domenica. */
+.week-row .day:has(+ .day.holiday){border-right:1px solid #e32636;}
+
+body.calendar-dragging .calendar .eventbar{pointer-events:none;}
+.calendar .eventbar{touch-action:none;user-select:none;-webkit-user-select:none;}
+
+/* Nasconde la legenda superiore delle categorie e dei lavori, senza alterare il calendario. */
+#legend{display:none!important;}
+
+
+/* Inserimento e consultazione continua delle attività giornaliere. */
+.daily-activities{margin-top:18px;}
+.daily-activities h3{margin:0 0 6px;font-size:16px;color:#263c4b;}
+.daily-task-form{display:flex;align-items:end;gap:8px;margin:12px 0;}
+.daily-task-form>input{flex:1;max-width:none;min-width:150px;}
+.daily-task-date{display:grid;gap:5px;flex:0 0 165px;font-size:11px;font-weight:700;color:#5e6d76;}
+.daily-task-date input{width:100%;padding:9px 8px;}
+.daily-task-form button{white-space:nowrap;}
+.daily-task-list{display:grid;gap:0;}
+@media(max-width:600px){.daily-task-form{flex-direction:column;align-items:stretch;}.daily-task-form>input,.daily-task-date{width:100%;max-width:none;flex:auto;}.daily-task-form button{width:100%;}}
+
+/* Attività aggiuntive nella scheda del lavoro. */
+.extra-activities{margin-top:22px;padding-top:16px;border-top:1px solid #e6ebee;}
+.extra-activities h3{margin:0 0 6px;font-size:16px;color:#263c4b;}
+.extra-activities .inlineform{display:flex;align-items:stretch;margin:12px 0;gap:8px;}
+.extra-activities .inlineform input{flex:1;max-width:none;min-width:0;}
+.extra-activity-list{display:grid;gap:7px;margin-top:10px;}
+#activityNotes{min-height:145px;}
+@media(max-width:600px){.extra-activities .inlineform{flex-direction:column;}.extra-activities .inlineform button{width:100%;}}
+/* Popup "Apri scheda" del lavoro: stessa dimensione della finestra di inserimento lavoro. */
+/* Scheda lavoro con attività: +50% rispetto alle dimensioni precedenti, con limiti adattivi allo schermo. */
+#detailDialog{width:min(1170px,calc(100% - 24px));height:min(990px,calc(100dvh - 24px));max-height:calc(100dvh - 24px);overflow-y:auto;}
+
+/* Schede lavori: tutta la casella apre i dettagli; titolo e avanzamento più evidenti. */
+.workcard-open{cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s;}
+.workcard-open:hover{border-color:#c5d1d8;box-shadow:0 4px 14px #10233112;}
+.workcard-open:focus-visible{outline:2px solid #e09a43;outline-offset:2px;}
+.workcard-open h3{font-size:20px;line-height:1.25;margin-bottom:9px;color:#172b3a;overflow-wrap:anywhere;}
+
+.workcard-open .work-progress{height:9px;margin:15px 0 9px;}
+.workcard-open>p:last-child{font-size:13px;font-weight:650;color:#52636e;}
+@media(max-width:600px){.workcard-open h3{font-size:19px;}}
+
+/* Form di inserimento giornaliero ed extra con la stessa larghezza e disposizione. */
+.daily-activities .inlineform,
+.extra-activities .inlineform{display:flex;align-items:stretch;gap:8px;margin:12px 0;}
+.daily-activities .inlineform input:first-child,
+.extra-activities .inlineform input:first-child{flex:1 1 auto;max-width:none;min-width:0;}
+.daily-activities .inlineform .daily-task-date,
+.extra-activities .inlineform .daily-task-date{flex:0 0 165px;}
+.daily-activities .inlineform button,
+.extra-activities .inlineform button{white-space:nowrap;}
+@media(max-width:600px){
+ .daily-activities .inlineform,
+ .extra-activities .inlineform{flex-direction:column;align-items:stretch;}
+ .daily-activities .inlineform input:first-child,
+ .extra-activities .inlineform input:first-child,
+ .daily-activities .inlineform .daily-task-date,
+ .extra-activities .inlineform .daily-task-date{width:100%;max-width:none;flex:auto;}
+ .daily-activities .inlineform button,
+ .extra-activities .inlineform button{width:100%;}
+}
+
+/* Attività giornaliere ed extra in griglia compatta, per mostrare più voci insieme. */
+.daily-task-list,.extra-activity-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:10px;align-items:stretch;}
+.daily-task-list>.hint,.extra-activity-list>.hint{grid-column:1/-1;margin:4px 0;}
+.daily-task-list .taskrow,.extra-activity-list .taskrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:10px;border:1px solid #e0e6e9;border-radius:9px;background:#fff;}
+.taskrow-main{display:flex;align-items:flex-start;gap:8px;min-width:0;flex:1;cursor:pointer;}
+.taskrow-main input{flex:0 0 auto;margin:2px 0 0;width:auto;}
+.taskrow-main>span{display:block;min-width:0;overflow-wrap:anywhere;}
+.taskrow-main b{font-size:13px;line-height:1.3;}
+.taskrow-main .taskmeta{display:block;margin-top:5px;}
+.taskrow.done{background:#f5f8f6;}
+@media(max-width:600px){.daily-task-list,.extra-activity-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;}.daily-task-list .taskrow,.extra-activity-list .taskrow{align-items:flex-start;flex-direction:column;}.task-extra-edit{align-self:flex-end;}}
+
+
+/* Moduli attività compatti: data, aggiungi e campo descrizione sulla stessa riga. */
+.daily-activities .inlineform.daily-task-form,
+.extra-activities .inlineform.daily-task-form{
+ display:grid;grid-template-columns:minmax(0,1fr) 165px auto;align-items:end;gap:8px;
+}
+.daily-activities .inlineform.daily-task-form .daily-task-date,
+.extra-activities .inlineform.daily-task-form .daily-task-date{
+ width:auto;min-width:0;max-width:none;flex:none;
+}
+.daily-activities .inlineform.daily-task-form>input,
+.extra-activities .inlineform.daily-task-form>input{
+ width:100%;min-width:0;max-width:none;flex:none;
+}
+.daily-activities .inlineform.daily-task-form>button,
+.extra-activities .inlineform.daily-task-form>button{
+ width:auto;white-space:nowrap;padding-left:12px;padding-right:12px;
+}
+@media(max-width:600px){
+ .daily-activities .inlineform.daily-task-form,
+ .extra-activities .inlineform.daily-task-form{
+  grid-template-columns:minmax(0,1fr) minmax(108px,30%) auto;gap:5px;
+ }
+ .daily-activities .inlineform.daily-task-form .daily-task-date,
+ .extra-activities .inlineform.daily-task-form .daily-task-date{font-size:10px;}
+ .daily-activities .inlineform.daily-task-form .daily-task-date input,
+ .extra-activities .inlineform.daily-task-form .daily-task-date input{padding:8px 4px;font-size:12px;}
+ .daily-activities .inlineform.daily-task-form>button,
+ .extra-activities .inlineform.daily-task-form>button{padding:8px 6px;font-size:11px;}
+ .daily-activities .inlineform.daily-task-form>input,
+ .extra-activities .inlineform.daily-task-form>input{padding:8px 6px;font-size:12px;}
+}
+
+/* Intestazione scheda lavoro: titolo a sinistra e modifica lavoro a destra sulla stessa riga. */
+.detail-dialog-head{display:flex;align-items:center;gap:10px;}
+.detail-dialog-head h2{flex:1;min-width:0;overflow-wrap:anywhere;}
+.detail-edit-work{flex:0 0 auto;white-space:nowrap;}
+@media(max-width:600px){.detail-dialog-head{gap:6px;}.detail-dialog-head h2{font-size:17px;}.detail-edit-work{font-size:11px;padding:8px 9px;}}
+
+/* Attività extra: il riquadro apre le note; elimina resta un comando separato. */
+.extra-activity-list .extra-taskrow{cursor:pointer;}
+.extra-activity-list .extra-taskrow>input[type="checkbox"]{flex:0 0 auto;margin:2px 0 0;width:auto;cursor:pointer;}
+.extra-task-content{display:block;min-width:0;flex:1;overflow-wrap:anywhere;}
+.extra-task-content b{font-size:13px;line-height:1.3;}
+.extra-task-content .taskmeta{display:block;margin-top:5px;}
+.task-extra-delete{flex:0 0 30px;width:30px;height:30px;min-width:30px;padding:5px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;background:#fff0ef;color:#c62828;border:1px solid #efb4b0;font-size:0;line-height:1;}
+.task-extra-delete svg{display:block;width:18px;height:18px;}
+.task-extra-delete:hover{background:#ffe1df;color:#a91515;border-color:#e58b85;}
+.task-extra-delete:focus-visible{outline:2px solid #c62828;outline-offset:2px;}
+.extra-taskrow:focus-visible{outline:2px solid #3978a8;outline-offset:2px;}
+@media(max-width:600px){.extra-activity-list .extra-taskrow{align-items:flex-start;flex-direction:row;}.task-extra-delete{align-self:flex-start;}}
+
+/* Popup attività extra commessa: modifica esplicita e campi principali affiancati. */
+#activityDialog .activity-dialog-head{justify-content:space-between;gap:14px;}
+#activityDialog .activity-dialog-head h2{min-width:0;flex:1;}
+#activityDialog .activity-head-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+#activityDialog .activity-main-fields{display:grid;grid-template-columns:2fr 1fr;gap:11px;width:75%;align-items:start;}
+#activityDialog input:disabled,#activityDialog textarea[readonly]{background:#f3f5f6;color:#43515a;opacity:1;cursor:default;}
+#activityDialog #activityEnableEdit:disabled{opacity:.75;cursor:default;}
+@media(max-width:700px){#activityDialog .activity-main-fields{width:100%;grid-template-columns:minmax(0,2fr) minmax(120px,1fr);}#activityDialog .activity-dialog-head{align-items:flex-start;}#activityDialog .activity-dialog-head h2{font-size:17px;}#activityDialog .activity-head-actions{gap:5px;}#activityDialog #activityEnableEdit{padding:9px 10px;font-size:11px;}}
+
+
+/* Contrassegni attività: acquisti ed extra, indipendenti e salvati con la voce. */
+.taskrow-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto;min-width:0;}
+.activity-flag-controls{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.activity-flag-button{padding:6px 8px;font-size:10px;font-weight:800;letter-spacing:.2px;white-space:nowrap;}
+.activity-flag-button.active{background:#e8eef2;border-color:#8194a0;color:#263943;box-shadow:inset 0 0 0 1px #aab8c0;}
+.activity-flag-indicator{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;}
+.activity-cart-icon{width:20px;height:20px;fill:none;stroke:#d71920;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.activity-extra-indicator{display:inline-flex;align-items:center;padding:3px 6px;border-radius:4px;background:#eef0f2;color:#45535b;font-size:9px;font-weight:800;letter-spacing:.3px;}
+@media(max-width:600px){.taskrow-actions{width:100%;justify-content:flex-end;flex-wrap:wrap;}.activity-flag-button{padding:6px 7px;font-size:9px;}}
+
+/* Contrassegni delle attività extra: gestiti nel popup e riepilogati sulla scheda progetto. */
+.activity-main-fields{grid-template-columns:minmax(0,2fr) minmax(150px,1fr) auto!important;width:100%!important;}
+.activity-popup-flags{display:flex;align-items:flex-end;gap:7px;padding-bottom:1px;}
+.activity-flag-button{display:inline-flex;align-items:center;justify-content:center;min-width:42px;height:40px;padding:7px 10px;background:#fff!important;border:1.5px solid #111!important;border-radius:7px;color:#111!important;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer;}
+.activity-flag-button.active{background:#fff!important;border:2px solid #d71920!important;color:#d71920!important;box-shadow:inset 0 0 0 1px #d71920;}
+.activity-cart-button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.project-title-line{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;}
+.project-title-line h3{margin:0;}
+.project-flag{display:inline-flex;align-items:center;justify-content:center;color:#d71920;line-height:1;}
+.project-cart-icon{width:21px;height:21px;fill:none;stroke:#d71920;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.project-extra-flag{display:inline-flex;align-items:center;justify-content:center;padding:3px 6px;border-radius:4px;background:#fff;color:#d71920;border:1px solid #d71920;font-size:9px;font-weight:800;letter-spacing:.3px;line-height:1;}
+@media(max-width:700px){#activityDialog .activity-main-fields{grid-template-columns:minmax(0,1.5fr) minmax(115px,1fr) auto!important;}#activityDialog .activity-popup-flags{gap:4px;}#activityDialog .activity-flag-button{min-width:36px;padding:6px;} }
+
+/* Allineamento contrassegni: i due pulsanti si appoggiano alla stessa riga degli input Attività e Data. */
+#activityDialog .activity-main-fields{align-items:end!important;}
+#activityDialog .activity-popup-flags{height:40px;align-items:center;padding:0;margin:0;align-self:end;}
+#activityDialog .activity-popup-flags .activity-flag-button{height:40px;align-self:center;}
+
+/* Segnalatori EXTRA e ACQUISTI nella testata della scheda lavoro: identici a quelli delle schede progetto. */
+.detail-title-line{display:flex;align-items:center;gap:8px;flex:1;min-width:0;flex-wrap:wrap;}
+.detail-title-line h2{flex:0 1 auto;min-width:0;margin:0;overflow-wrap:anywhere;}
+.detail-project-markers{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+
+/* Attività giornaliere: stessa apertura popup e stessa gestione dei comandi delle attività extra. */
+.daily-task-list .daily-taskrow{cursor:pointer;}
+.daily-task-list .daily-taskrow:focus-visible{outline:2px solid #3978a8;outline-offset:2px;}
+.daily-task-list .daily-taskrow .taskrow-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+@media(max-width:600px){.daily-task-list .daily-taskrow{align-items:flex-start;flex-direction:row;}.daily-task-list .daily-taskrow .taskrow-actions{width:auto;flex-wrap:wrap;justify-content:flex-end;}}
+
+
+/* 0.0.0.65: segnalatori sempre visibili; nero inattivo, rosso attivo. */
+.project-flag{color:#111;}
+.project-cart-icon{stroke:currentColor;}
+.project-flag.active{color:#d71920;}
+.project-extra-flag{color:#111;border-color:#111;}
+.project-extra-flag.active{color:#d71920;border-color:#d71920;}
+
+
+/* 0.0.0.66: intestazione fissa delle schede lavoro; titolo e segnalatori restano sulla stessa riga. */
+.workcard-open .project-title-line{flex:1 1 auto;flex-wrap:nowrap;min-width:0;}
+.workcard-open .project-title-line h3{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.workcard-open .project-title-line .project-flag,
+.workcard-open .project-title-line .project-extra-flag{flex:0 0 auto;}
+
+/* 0.0.0.70: accesso Impostazioni nella banda blu tramite icona ingranaggio */
+.settings-gear{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff;cursor:pointer;padding:8px}
+.settings-gear svg{width:25px;height:25px;fill:currentColor;stroke:none;display:block}
+.settings-gear svg .gear-center{fill:#172b3a}
+.settings-gear:hover{background:#ffffff22}
+
+/* 0.0.0.76: accesso Note nella barra blu tramite icona quaderno. */
+.topbar-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+.notes-book-button{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;cursor:pointer;padding:2px;overflow:hidden;}
+.notes-book-button img{width:38px;height:38px;object-fit:contain;display:block;}
+.notes-book-button:hover{background:#ffffff22;}
+.notes-book-button.active{border-color:#e09a43;background:#ffffff20;box-shadow:inset 0 0 0 1px #e09a43;}
+@media(max-width:600px){.topbar-actions{gap:6px;}.notes-book-button,.settings-gear{width:40px;height:40px;flex-basis:40px;}}
+
+
+/* 0.0.0.77: accesso Lavori nella barra blu, quadrato e coordinato agli altri pulsanti. */
+.works-top-button{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;color:#fff;cursor:pointer;padding:0;font:800 10px/1 inherit;letter-spacing:.35px;}
+.works-top-button:hover{background:#ffffff22;}
+.works-top-button.active{border-color:#e09a43;background:#ffffff20;box-shadow:inset 0 0 0 1px #e09a43;}
+@media(max-width:600px){.works-top-button{width:40px;height:40px;flex-basis:40px;}}
+
+
+/* 0.0.0.78: Calendario trasferito nella barra blu con icona a pagina-calendario. */
+.calendar-top-button{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border:1px solid #ffffff55;border-radius:10px;background:#ffffff12;cursor:pointer;padding:3px;overflow:hidden;}
+.calendar-top-button svg{width:35px;height:35px;display:block;}
+.calendar-top-button:hover{background:#ffffff22;}
+.calendar-top-button.active{border-color:#e09a43;background:#ffffff20;box-shadow:inset 0 0 0 1px #e09a43;}
+@media(max-width:600px){.calendar-top-button{width:40px;height:40px;flex-basis:40px;}.calendar-top-button svg{width:33px;height:33px;}}
+
+/* 0.0.0.79: icona elmetto per il pulsante Lavori; dimensioni e interazione invariate. */
+.works-top-button svg{width:37px;height:37px;display:block;}
+@media(max-width:600px){.works-top-button svg{width:35px;height:35px;}}
+
+/* 0.0.0.83: spunta piena e pulita sui riquadri di completamento. */
+#detailBody .daily-taskrow input[type="checkbox"][data-task],
+#detailBody .extra-taskrow input[type="checkbox"][data-extra-task]{
+  appearance:none;
+  -webkit-appearance:none;
+  flex:0 0 30px;
+  width:30px;
+  height:30px;
+  min-width:30px;
+  margin:0;
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #111;
+  border-radius:6px;
+  background:#fff;
+  cursor:pointer;
+  vertical-align:middle;
+}
+#detailBody .daily-taskrow input[type="checkbox"][data-task]:checked,
+#detailBody .extra-taskrow input[type="checkbox"][data-extra-task]:checked{
+  background:#1976d2;
+}
+#detailBody .daily-taskrow input[type="checkbox"][data-task]:checked::after,
+#detailBody .extra-taskrow input[type="checkbox"][data-extra-task]:checked::after{
+  content:"";
+  display:block;
+  width:20px;
+  height:17px;
+  background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 20'%3E%3Cpath d='M2.5 10.5 L8.8 16.2 L21.5 2.8' fill='none' stroke='white' stroke-width='4.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+#detailBody .daily-taskrow input[type="checkbox"][data-task]:focus-visible,
+#detailBody .extra-taskrow input[type="checkbox"][data-extra-task]:focus-visible{
+  outline:2px solid #3978a8;
+  outline-offset:2px;
+}
+
+/* Intestazioni attività con aggiunta contestuale */
+.activity-section-head{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0 0 12px;}
+.activity-section-head h3{margin:0;}
+.add-activity-button{flex:0 0 auto;white-space:nowrap;}
+#newActivityDialog{width:min(620px,calc(100vw - 28px));max-width:620px;border:0;border-radius:14px;padding:22px;box-shadow:0 18px 55px #0004;}
+#newActivityDialog::backdrop{background:#15202b88;}
+#newActivityDialog .dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;}
+#newActivityDialog .dialog-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px;}
+
+/* Popup nuovo inserimento attività: dimensioni e struttura allineate al popup Nuovo lavoro. */
+#newActivityDialog{width:min(780px,calc(100% - 24px));height:min(660px,calc(100dvh - 40px));max-width:780px;max-height:calc(100dvh - 40px);overflow-y:auto;padding:22px;}
+#newActivityDialog form{min-height:100%;display:flex;flex-direction:column;}
+#newActivityDialog .fields{flex:1;align-content:start;}
+#newActivityDialog .field textarea{min-height:150px;}
+#newActivityDialog .dialog-actions{margin-top:auto;padding-top:18px;}
+
+/* Intervallo date delle attività: inizio e fine affiancati. */
+.activity-date-range{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0;}
+@media(max-width:600px){.activity-date-range{grid-template-columns:1fr 1fr;gap:8px;}}
+
+/* Scelta immediata dei contrassegni nel popup di creazione attività. */
+#newActivityDialog .new-activity-head{justify-content:space-between;align-items:center;gap:12px;}
+#newActivityDialog .new-activity-title-group{display:flex;align-items:center;gap:14px;min-width:0;flex-wrap:wrap;}
+#newActivityDialog .new-activity-title-group h2{margin:0;}
+#newActivityDialog .new-activity-flags{display:flex;align-items:center;gap:7px;flex:0 0 auto;}
+#newActivityDialog .new-activity-flags .activity-flag-button{height:40px;}
+@media(max-width:600px){#newActivityDialog .new-activity-title-group{gap:8px;}#newActivityDialog .new-activity-flags{gap:5px;}#newActivityDialog .new-activity-flags .activity-flag-button{height:36px;min-width:36px;padding:5px 7px;}}
+
+/* PROVA 0.0.0.93: nel popup attività i pulsanti utilizzabili hanno rilievo,
+   quelli disabilitati restano piatti. Nessuna modifica a dimensioni o colori. */
+#activityDialog button:not(:disabled){
+  background-image:linear-gradient(180deg,#ffffff38 0%,#00000008 100%);
+  box-shadow:0 2px 0 #00000028,0 3px 6px #10233124,inset 0 1px 0 #ffffffa6;
+  transform:translateY(0);
+  transition:box-shadow .12s ease,transform .12s ease,background-image .12s ease;
+}
+#activityDialog button:not(:disabled):hover{
+  box-shadow:0 3px 0 #00000030,0 5px 9px #1023312b,inset 0 1px 0 #ffffffb8;
+}
+#activityDialog button:not(:disabled):active{
+  transform:translateY(2px);
+  box-shadow:0 0 0 #00000020,0 1px 2px #10233120,inset 0 2px 3px #00000018;
+}
+#activityDialog button:disabled{
+  background-image:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+  cursor:default;
+  opacity:1;
+}
+/* Conserva il contrassegno rosso dei pulsanti ACQUISTI/EXTRA selezionati. */
+#activityDialog .activity-flag-button.active:not(:disabled){
+  box-shadow:0 2px 0 #00000028,0 3px 6px #10233124,inset 0 0 0 1px #d71920,inset 0 1px 0 #ffffffa6;
+}
+
+
+/* PROVA 0.0.0.94: texture tridimensionale uniforme per tutti i pulsanti attivi dell'app.
+   I pulsanti disabilitati restano piatti; colori, dimensioni e disposizione invariati. */
+button:not(:disabled){
+  background-image:linear-gradient(180deg,#ffffff38 0%,#00000008 100%);
+  box-shadow:0 2px 0 #00000028,0 3px 6px #10233124,inset 0 1px 0 #ffffffa6;
+  transform:translateY(0);
+  transition:box-shadow .12s ease,transform .12s ease,background-image .12s ease;
+}
+button:not(:disabled):hover{
+  box-shadow:0 3px 0 #00000030,0 5px 9px #1023312b,inset 0 1px 0 #ffffffb8;
+}
+button:not(:disabled):active{
+  transform:translateY(2px);
+  box-shadow:0 0 0 #00000020,0 1px 2px #10233120,inset 0 2px 3px #00000018;
+}
+button:disabled{
+  background-image:none!important;
+  box-shadow:none!important;
+  transform:none!important;
+  cursor:default;
+}
+/* Mantiene leggibili i contrassegni selezionati e gli indicatori della scheda attiva. */
+.activity-flag-button.active:not(:disabled){
+  box-shadow:0 2px 0 #00000028,0 3px 6px #10233124,inset 0 0 0 1px #d71920,inset 0 1px 0 #ffffffa6;
+}
+.notes-book-button.active:not(:disabled),
+.works-top-button.active:not(:disabled),
+.calendar-top-button.active:not(:disabled){
+  box-shadow:0 2px 0 #00000028,0 3px 6px #10233124,inset 0 0 0 1px #e09a43,inset 0 1px 0 #ffffffa6;
+}
+
+
+/* Fase 4: accesso rapido al mese e all'anno senza alterare la barra calendario. */
+.monthbar #monthLabel{cursor:pointer;}
+.monthbar #monthLabel:focus-visible{outline:2px solid #e09a43;outline-offset:4px;border-radius:3px;}
+.calendar-jump-dialog{width:min(480px,calc(100% - 24px));max-width:480px;border:0;border-radius:15px;padding:22px;box-shadow:0 18px 60px #10233140;}
+.calendar-jump-dialog::backdrop{background:#10233188;}
+.calendar-jump-dialog form{display:flex;flex-direction:column;gap:18px;}
+.calendar-jump-fields{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;}
+.calendar-jump-control{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;gap:7px;}
+.calendar-jump-control .iconbtn{width:36px;height:40px;}
+.calendar-jump-control input{height:40px;text-align:center;font-weight:650;}
+.calendar-jump-dialog .dialog-actions{margin-top:0;}
+@media(max-width:600px){.calendar-jump-dialog{padding:18px;}.calendar-jump-fields{gap:10px;}.calendar-jump-control{grid-template-columns:32px minmax(0,1fr) 32px;gap:4px;}.calendar-jump-control .iconbtn{width:32px;height:38px;}}
+
+/* 0.0.0.99: nasconde solo le frecce native interne al campo anno.
+   Restano disponibili le frecce laterali personalizzate del popup. */
+#calendarJumpYear{appearance:textfield;-moz-appearance:textfield;}
+#calendarJumpYear::-webkit-inner-spin-button,
+#calendarJumpYear::-webkit-outer-spin-button{-webkit-appearance:none;margin:0;}
+
+/* Fase 6: riepilogo giornaliero. Il calendario e le sue dimensioni restano invariati. */
+#daySummaryDialog.day-summary-dialog{width:min(850px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow-y:auto;padding:clamp(16px,2.5vw,26px);}
+.day-summary-head{align-items:center;gap:14px;flex-wrap:wrap;}
+.day-summary-head>div:first-child{min-width:180px;}
+.day-summary-head h2{margin:0;text-transform:capitalize;}
+.day-summary-head p{margin:5px 0 0;}
+.day-summary-actions{display:flex;align-items:center;gap:9px;margin-left:auto;}
+.day-summary-body{display:grid;gap:8px;margin-top:20px;}
+.day-summary-item{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;padding:13px 15px;border:1px solid #dfe5e8;border-radius:10px;background:#fff;text-align:left;color:#1c2933;cursor:pointer;box-shadow:0 2px 0 #dce2e6;}
+.day-summary-item:active{transform:translateY(1px);box-shadow:0 1px 0 #dce2e6;}
+.day-summary-item-main{display:grid;gap:4px;min-width:0;}
+.day-summary-item-main strong{font-size:14px;overflow-wrap:anywhere;}
+.day-summary-item-main small{font-size:11px;color:#687781;}
+.day-summary-chevron{font-size:25px;color:#687781;line-height:1;}
+.day-summary-empty{padding:18px 4px;}
+@media(max-width:600px){.day-summary-head{align-items:flex-start}.day-summary-actions{width:100%;margin-left:0}.day-summary-actions #daySummaryAddWork{flex:1}.day-summary-actions #daySummaryClose{flex:0 0 36px}}
+
+
+/* 0.1.0.3: segnalibro colore lavoro sulle schede, senza occupare spazio nel layout. */
+.workcard-open{position:relative;}
+.workcard-bookmark{position:absolute;top:0;right:0;width:23px;height:23px;clip-path:polygon(0 0,100% 0,100% 100%);border-top-right-radius:12px;pointer-events:none;}
+.workcard-delete{position:absolute;top:31px;right:10px;z-index:2;width:31px;height:31px;padding:6px;border:1px solid #efc7c3;border-radius:8px;background:#fff4f2;color:#c62828;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 2px #172b3a12;}
+.workcard-delete svg{display:block;width:18px;height:18px;}
+.workcard-delete:hover{background:#ffe5e1;border-color:#dc8d85;color:#a71919;}
+.workcard-delete:focus-visible{outline:2px solid #c62828;outline-offset:2px;}
+
+/* Icone superiori: stesso contenitore approvato per NOTE, con illustrazioni 3D coordinate. */
+.calendar-top-button,.works-top-button,.settings-gear{padding:2px;overflow:hidden;}
+.calendar-top-button img,.works-top-button img,.settings-gear img{width:38px;height:38px;object-fit:contain;display:block;}
+@media(max-width:600px){.calendar-top-button img,.works-top-button img,.settings-gear img{width:36px;height:36px;}}
+.workcard-open .cardtop{padding-right:34px;}
+
+
+/* 0.1.0.8: cartellini lavoro più ordinati; indicatori e cestino su una riga uniforme sotto le date. */
+.workcard-open .cardtop{padding-right:24px;}
+.workcard-open .project-title-line{display:block;min-width:0;}
+.workcard-open .project-title-line h3{white-space:normal;}
+.workcard-open .workcard-dates{margin:7px 0 10px;font-size:12px;color:#52636e;font-weight:650;}
+.workcard-open .workcard-controls{display:flex;align-items:stretch;gap:8px;width:100%;margin:0 0 2px;}
+.workcard-open .workcard-controls .project-flag,
+.workcard-open .workcard-controls .project-extra-flag,
+.workcard-open .workcard-controls .workcard-delete{position:static;flex:1 1 0;width:auto;min-width:0;height:42px;min-height:42px;display:flex;align-items:center;justify-content:center;border:1px solid #d5dee4;border-radius:9px;background:#f7f9fa;box-shadow:inset 0 1px 0 #ffffff,0 1px 2px #172b3a12;}
+.workcard-open .workcard-controls .project-flag{color:#111;}
+.workcard-open .workcard-controls .project-flag.active{color:#d71920;border-color:#e3b7b3;background:#fff7f6;}
+.workcard-open .workcard-controls .project-cart-icon{width:26px;height:26px;}
+.workcard-open .workcard-controls .project-extra-flag{padding:0;color:#111;border-color:#d5dee4;font-size:12px;letter-spacing:.5px;}
+.workcard-open .workcard-controls .project-extra-flag.active{color:#d71920;border-color:#e3b7b3;background:#fff7f6;}
+.workcard-open .workcard-controls .workcard-delete{padding:7px;background:#fff4f2;color:#c62828;border-color:#efc7c3;cursor:pointer;box-shadow:inset 0 1px 0 #fff,0 1px 2px #172b3a12;}
+.workcard-open .workcard-controls .workcard-delete svg{width:23px;height:23px;}
+.workcard-open .workcard-controls .workcard-delete:hover{background:#ffe5e1;border-color:#dc8d85;color:#a71919;}
+.workcard-open .workcard-controls .workcard-delete:focus-visible{outline:2px solid #c62828;outline-offset:2px;}
+.workcard-open .work-progress{margin:15px 0 8px;}
+.workcard-open .workcard-completion{margin-top:8px;}
+@media(max-width:600px){.workcard-open .workcard-controls{gap:6px;}.workcard-open .workcard-controls .project-flag,.workcard-open .workcard-controls .project-extra-flag,.workcard-open .workcard-controls .workcard-delete{height:40px;min-height:40px;}}
+
+/* 0.1.0.9: il bordo esterno del segnalibro segue l’arrotondamento dell’angolo superiore destro del cartellino. */
+.workcard-open{overflow:hidden;}
+.workcard-bookmark{border-top-right-radius:12px;}
+
+/* Intervalli aggiuntivi del singolo lavoro: stessi selettori data personalizzati. */
+.work-interval-toggle-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:2px 0 4px;}
+.work-interval-toggle-row .secondary{min-height:38px;}
+#extraWorkIntervals{padding:10px 12px 4px;margin:6px 0 2px;border:1px solid #dfe5e8;border-radius:10px;background:#f8fafb;}
+.extra-work-interval{padding:5px 0 9px;border-bottom:1px solid #e3e9ec;margin-bottom:8px;}
+.extra-work-interval:last-child{border-bottom:0;margin-bottom:0;}
+.extra-work-interval h4{margin:0 0 8px;color:#314957;font-size:13px;}
+.workcard-dates,.work-interval-summary{white-space:normal;line-height:1.55;}

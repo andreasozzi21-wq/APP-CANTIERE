@@ -1,0 +1,23 @@
+{
+  "name": "APP CANTIERE",
+  "short_name": "Cantiere",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f6",
+  "theme_color": "#172b3a",
+  "lang": "it",
+  "description": "Gestione lavori, attività e impegni di cantiere",
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "scope": "./"
+}
