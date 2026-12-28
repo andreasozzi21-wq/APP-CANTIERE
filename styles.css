@@ -571,4 +571,5 @@ button:disabled{
 .calendar .eventbar{touch-action:none;-webkit-user-select:none;user-select:none;}
 .calendar .eventbar.drag-armed{opacity:.35;}
 .drag-ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;height:30px;line-height:30px;padding:0 8px;border-radius:8px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 8px 20px rgba(0,0,0,.35);will-change:transform;}
-.calendar .day.drop-target{box-shadow:inset 0 0 0 3px #e09a43;background:#fdf0df;}
+.calendar .day.drop-target{position:relative;}
+.calendar .day.drop-target::after{content:"";position:absolute;top:14px;right:4px;width:7px;height:7px;border-radius:50%;background:#e09a43;pointer-events:none;}
