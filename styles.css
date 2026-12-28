@@ -540,3 +540,26 @@ button:disabled{
  .topbar-actions button img{width:30px;height:30px;}
  #calendarView .calendar{--chrome:96px;}
 }
+
+/* Telefono: popup di modifica attività ordinato e compatto. */
+@media (max-width:700px),(max-height:500px){
+ #activityDialog[open]{padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))!important;}
+ #activityDialog .fields{flex:0 0 auto;display:flex;flex-direction:column;gap:14px;margin-top:14px!important;min-width:0;}
+ #activityDialog .activity-main-fields{display:flex!important;flex-direction:column;align-items:stretch!important;gap:14px;width:100%!important;min-width:0;}
+ #activityDialog .activity-date-range{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+ #activityDialog .field{min-width:0;}
+ #activityDialog input[type=text],#activityDialog input[type=date]{display:block;width:100%;min-width:0;max-width:100%;height:44px;font-size:16px;}
+ #activityDialog input[type=date]{-webkit-appearance:none;appearance:none;padding:0 6px;text-align:center;}
+ #activityDialog input[type=date]::-webkit-date-and-time-value{text-align:center;margin:0;}
+ #activityDialog .activity-popup-flags{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:auto;align-self:stretch;}
+ #activityDialog .activity-popup-flags .activity-flag-button{width:100%;height:44px;font-size:12px;display:flex;align-items:center;justify-content:center;}
+ #activityDialog textarea{width:100%;font-size:16px;min-height:120px;}
+}
+
+/* Telefono: schede attività a tutta larghezza, testo mai spezzato lettera per lettera. */
+@media (max-width:700px),(max-height:500px){
+ #detailBody .daily-task-list,#detailBody .extra-activity-list{grid-template-columns:minmax(0,1fr);}
+ #detailBody .daily-task-list .daily-taskrow,#detailBody .extra-activity-list .extra-taskrow{flex-direction:row;align-items:flex-start;}
+ #detailBody .extra-taskrow>.taskrow-main,#detailBody .daily-taskrow>.taskrow-main{flex:1 1 0;min-width:0;}
+ #detailBody .extra-taskrow .taskrow-actions,#detailBody .daily-taskrow .taskrow-actions{width:auto;flex:0 0 auto;}
+}
