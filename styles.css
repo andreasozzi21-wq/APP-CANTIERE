@@ -584,3 +584,9 @@ button:disabled{
 .folder-dialog h2{margin:0 0 2px;}
 .folder-dialog input{width:100%;font-size:16px;}
 .folder-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;}
+
+/* Pulsante del file del mese, accanto a Oggi. */
+.month-link{display:flex;align-items:center;justify-content:center;min-width:42px;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation;}
+.month-link svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;pointer-events:none;}
+.monthbar .month-link.linked{color:#1565c0;background:#dcecfb;}
+#calendarView .monthbar .month-link{min-width:36px;padding-left:6px;padding-right:6px;}

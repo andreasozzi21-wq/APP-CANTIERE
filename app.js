@@ -2,7 +2,7 @@ const $ = s => document.querySelector(s);
 const todayISO = () => { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; };
 const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10);
 const cloneData = value => typeof structuredClone==='function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
-const defaultData = {siteName:'APP CANTIERE',works:[], commitments:[], notes:[], categories:[{id:'cat1',name:'Sopralluogo',color:'#3978a8'},{id:'cat2',name:'Riunione',color:'#8a63a8'},{id:'cat3',name:'Consegna materiali',color:'#c47b36'},{id:'cat4',name:'Scadenza',color:'#b64d48'}]};
+const defaultData = {siteName:'APP CANTIERE',works:[], commitments:[], notes:[], monthLinks:{},categories:[{id:'cat1',name:'Sopralluogo',color:'#3978a8'},{id:'cat2',name:'Riunione',color:'#8a63a8'},{id:'cat3',name:'Consegna materiali',color:'#c47b36'},{id:'cat4',name:'Scadenza',color:'#b64d48'}]};
 let db = cloneData(defaultData), lastSavedDb = cloneData(defaultData), cursor = new Date();
 let editing = null;
 let activityDraft = null;
@@ -130,6 +130,7 @@ function renderCalendar(){
  const daysInMonth=new Date(y,m+1,0).getDate();
  const weekCount=Math.ceil((offset+daysInMonth)/7);
  $('#monthLabel').textContent=cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ updateMonthLinkButton();
  const names=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];let html=names.map(n=>`<div class="weekday">${n}</div>`).join('');
  const weeks=[];
  for(let week=0;week<weekCount;week++){
@@ -285,7 +286,7 @@ function closeCalendarJump(){jumpDialog.close();}
 $('#calendarJumpClose').onclick=closeCalendarJump;$('#calendarJumpCancel').onclick=closeCalendarJump;
 $('#calendarJumpForm').onsubmit=e=>{e.preventDefault();const year=Number(jumpYear.value),monthText=jumpMonth.value.trim().toLocaleLowerCase('it-IT');let month=jumpMonths.findIndex(name=>name.toLocaleLowerCase('it-IT')===monthText);if(month<0&&/^\d{1,2}$/.test(monthText)){const n=Number(monthText);if(n>=1&&n<=12)month=n-1;}jumpMonth.setCustomValidity(month<0?'Inserisci un mese valido, ad esempio Ottobre.':'');if(!Number.isSafeInteger(year)){jumpYear.setCustomValidity('Inserisci un anno intero valido.');}else{const testDate=new Date(0);testDate.setFullYear(year,Math.max(0,month),1);testDate.setHours(12,0,0,0);jumpYear.setCustomValidity(Number.isNaN(testDate.getTime())?'L’anno inserito non è valido.':'');}if(!jumpMonth.reportValidity()||!jumpYear.reportValidity())return;const target=new Date(0);target.setFullYear(year,month,1);target.setHours(12,0,0,0);cursor=target;closeCalendarJump();renderCalendar();};
 jumpMonth.addEventListener('input',()=>jumpMonth.setCustomValidity(''));jumpYear.addEventListener('input',()=>jumpYear.setCustomValidity(''));
-$('#prevMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{cursor.setMonth(cursor.getMonth()+1);renderCalendar()};$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');renderCalendar();openDaySummary(today)};
+$('#prevMonth').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()+1);renderCalendar()};$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');renderCalendar();openDaySummary(today)};
 // Trascinamento diretto sul calendario: mouse, penna e touch.
 let calendarDrag=null;
 // Lo spostamento si attiva solo tenendo premuta la barra per LONG_PRESS_MS.
@@ -332,6 +333,29 @@ function openWorkFolder(id){
  d.querySelector('form').onsubmit=e=>{e.preventDefault();const link=d.querySelector('input').value.trim();if(!validFolderLink(link))return alert('Incolla un link che inizia con https://');w.folderLink=link;d.close();save();};
  document.body.appendChild(d);d.showModal();
 }
+// Un collegamento per ogni mese: tocco per aprirlo, pressione prolungata per cambiarlo.
+const monthKey=()=>`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,'0')}`;
+const monthName=()=>cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+function updateMonthLinkButton(){const b=$('#monthLinkBtn');if(!b)return;const linked=validFolderLink(db.monthLinks?.[monthKey()]);b.classList.toggle('linked',linked);b.setAttribute('aria-label',`File di ${monthName()}${linked?'':' (da collegare)'}`);}
+function editMonthLink(){
+ const key=monthKey(),current=db.monthLinks?.[key]||'';
+ const d=document.createElement('dialog');d.className='folder-dialog';
+ d.innerHTML='<form><h2></h2><div class="field"><label for="monthLinkInput">Incolla il link del file</label><input id="monthLinkInput" type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="https://..." required></div><div class="folder-actions"><button type="button" class="danger" data-remove>Scollega</button><button type="button" class="secondary" data-cancel>Annulla</button><button type="submit" class="primary">Salva</button></div></form>';
+ d.querySelector('h2').textContent=`File di ${monthName()}`;
+ d.querySelector('input').value=current;
+ const remove=d.querySelector('[data-remove]');if(!current)remove.remove();else remove.onclick=()=>{delete db.monthLinks[key];d.close();save();};
+ d.querySelector('[data-cancel]').onclick=()=>d.close();
+ d.addEventListener('close',()=>d.remove());
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const link=d.querySelector('input').value.trim();if(!validFolderLink(link))return alert('Incolla un link che inizia con https://');db.monthLinks={...db.monthLinks,[key]:link};d.close();save();};
+ document.body.appendChild(d);d.showModal();
+}
+(()=>{const b=$('#monthLinkBtn');if(!b)return;let timer=null,held=false;
+ b.addEventListener('pointerdown',()=>{held=false;clearTimeout(timer);timer=setTimeout(()=>{held=true;},600);});
+ ['pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,()=>{clearTimeout(timer);held=false;}));
+ b.addEventListener('pointerup',()=>clearTimeout(timer));
+ b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.onclick=()=>{const link=db.monthLinks?.[monthKey()];if(held||!validFolderLink(link)){held=false;return editMonthLink();}const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();};
+})();
 function renderWorks(){const el=$('#workList');if(!db.works.length){el.innerHTML='<p class="hint">Ancora nessun lavoro. Aggiungi il primo per iniziare.</p>';return;}
  el.innerHTML=db.works.map(w=>{const tasks=w.tasks||[],done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;const markers=projectMarkersHTML(w);const bookmarkColor=safeColor(w.workType==='ferie'?'#D32F2F':(w.color||'#1976D2'));return `<article class="workcard workcard-open" data-work-open="${escapeHTML(w.id)}" role="button" tabindex="0" aria-label="Apri scheda ${escapeHTML(w.title)}"><span class="workcard-bookmark" style="background:${bookmarkColor}" aria-hidden="true"></span><div class="cardtop"><div class="project-title-line"><h3>${escapeHTML(w.title)}</h3></div></div><p class="workcard-dates">${workOverallPeriodText(w)}</p><div class="workcard-controls">${markers}<button type="button" class="workcard-folder${validFolderLink(w.folderLink)?' linked':''}" data-work-folder="${escapeHTML(w.id)}" aria-label="Cartella NAS di ${escapeHTML(w.title)}" title="Cartella NAS"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h6l2 2h10v11H3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button><button type="button" class="workcard-delete" data-work-delete="${escapeHTML(w.id)}" aria-label="Elimina lavoro ${escapeHTML(w.title)}" title="Elimina lavoro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="progress work-progress"><i style="width:${pct}%"></i></div><p class="workcard-completion">${done} di ${tasks.length} attività completate</p></article>`}).join('');
  el.querySelectorAll('[data-work-delete]').forEach(button=>button.onclick=e=>{e.preventDefault();e.stopPropagation();const work=db.works.find(w=>w.id===button.dataset.workDelete);if(!work)return;if(!confirm(`Eliminare il lavoro \"${work.title}\"? L'operazione non può essere annullata.`))return;db.works=db.works.filter(w=>w.id!==work.id);save();});
@@ -454,7 +478,7 @@ function validateBackupData(data){
   return date.getUTCFullYear()===y&&date.getUTCMonth()===m-1&&date.getUTCDate()===d;
  };
  if(!data||Object.getPrototypeOf(data)!==Object.prototype)fail();
- const allowedTop=['siteName','works','commitments','notes','categories'];
+ const allowedTop=['siteName','works','commitments','notes','categories','monthLinks'];
  if(Object.keys(data).some(k=>!allowedTop.includes(k)))fail();
  if(data.siteName!==undefined&&(typeof data.siteName!=='string'||data.siteName.length>120))fail();
  for(const key of ['works','commitments','notes','categories'])if(!Array.isArray(data[key]))fail();
@@ -479,6 +503,7 @@ function validateBackupData(data){
   fail();
  };
  walk(data);
+ if(data.monthLinks!==undefined&&(Object.getPrototypeOf(data.monthLinks)!==Object.prototype||Object.entries(data.monthLinks).some(([k,v])=>!/^\d{4}-\d{2}$/.test(k)||!validFolderLink(v))))fail();
  const uniqueIds=arr=>{const ids=new Set();for(const item of arr){if(!item||typeof item!=='object'||Array.isArray(item)||typeof item.id!=='string'||!/^[A-Za-z0-9_.-]{1,100}$/.test(item.id)||ids.has(item.id))fail();ids.add(item.id);}};
  const checkDate=(obj,key)=>{if(obj[key]!==undefined&&obj[key]!==''&&!validDate(obj[key]))fail();};
  const checkBool=(obj,key)=>{if(obj[key]!==undefined&&typeof obj[key]!=='boolean')fail();};
