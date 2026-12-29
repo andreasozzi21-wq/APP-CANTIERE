@@ -111,7 +111,7 @@ const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const safeColor = value => typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#657f91';
 // Attività aperte prima (per data prevista), completate dopo (per data/ora di completamento).
 function sortTaskRows(items,dateField){return items.map((item,index)=>({item,index})).sort((a,b)=>{const ad=!!a.item.done,bd=!!b.item.done;if(ad!==bd)return ad?1:-1;if(!ad){const da=a.item[dateField]||'9999-12-31',db=b.item[dateField]||'9999-12-31';return da.localeCompare(db)||a.index-b.index;}const ta=Number(a.item.completedAt)||Number.MAX_SAFE_INTEGER,tb=Number(b.item.completedAt)||Number.MAX_SAFE_INTEGER;return ta-tb||a.index-b.index;}).map(x=>x.item);}
-function render(){renderCalendar();renderWorks();renderNotes();renderCategories();renderSiteName();}
+function render(){renderCalendar();renderWorks();renderNotes();renderCategories();renderSiteName();renderLinks();}
 function switchView(v){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$('#'+v+'View').classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.querySelector('.notes-book-button').classList.toggle('active',v==='notes');document.querySelector('.works-top-button').classList.toggle('active',v==='works');document.querySelector('.calendar-top-button').classList.toggle('active',v==='calendar');}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelector('.calendar-top-button').onclick=()=>switchView('calendar');
@@ -356,6 +356,26 @@ function editMonthLink(){
  b.addEventListener('contextmenu',e=>e.preventDefault());
  b.onclick=()=>{const link=db.monthLinks?.[monthKey()];if(held||!validFolderLink(link)){held=false;return editMonthLink();}const a=document.createElement('a');a.href=link;a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();};
 })();
+// Impostazioni: tutti i link NAS in un unico posto.
+let linksYear=new Date().getFullYear();
+function renderLinks(){
+ const panel=$('#linksPanel');if(!panel)return;
+ const row=(attr,label,value)=>`<div class="field"><label>${escapeHTML(label)}<input type="url" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="Nessun link" ${attr} value="${escapeHTML(value||'')}"></label></div>`;
+ const months=Array.from({length:12},(_,i)=>{const key=`${linksYear}-${String(i+1).padStart(2,'0')}`;const name=new Date(linksYear,i,1).toLocaleDateString('it-IT',{month:'long'});return row(`data-month-link="${key}"`,name.charAt(0).toUpperCase()+name.slice(1),db.monthLinks?.[key]);}).join('');
+ const works=db.works.map(w=>row(`data-folder-link="${escapeHTML(w.id)}"`,w.title,w.folderLink)).join('')||'<p class="small">Nessun lavoro.</p>';
+ const open=[...panel.querySelectorAll('details')].map(d=>d.open);
+ panel.innerHTML=`<h3>Collegamenti NAS</h3><p>Incolla, cambia o cancella un link, poi premi Salva.</p><form id="linksForm"><details><summary>File delle ore</summary><div class="links-year"><button type="button" class="secondary" data-year="-1" aria-label="Anno precedente">‹</button><strong>${linksYear}</strong><button type="button" class="secondary" data-year="1" aria-label="Anno successivo">›</button></div>${months}</details><details><summary>Cartelle dei lavori</summary>${works}</details><button type="submit" class="primary">Salva collegamenti</button></form>`;
+ panel.querySelectorAll('details').forEach((d,i)=>d.open=!!open[i]);
+ const dirty=()=>[...panel.querySelectorAll('input')].some(i=>i.value!==i.defaultValue);
+ panel.querySelectorAll('[data-year]').forEach(b=>b.onclick=()=>{if(dirty()&&!confirm('Cambiare anno senza salvare le modifiche?'))return;linksYear+=Number(b.dataset.year);renderLinks();});
+ panel.querySelector('form').onsubmit=e=>{e.preventDefault();
+  const inputs=[...panel.querySelectorAll('input')];
+  const bad=inputs.find(i=>i.value.trim()&&!validFolderLink(i.value));if(bad)return alert('Ogni link deve iniziare con https://');
+  const monthLinks={...db.monthLinks};
+  inputs.forEach(i=>{const v=i.value.trim();if(i.dataset.monthLink){if(v)monthLinks[i.dataset.monthLink]=v;else delete monthLinks[i.dataset.monthLink];}else{const w=db.works.find(x=>x.id===i.dataset.folderLink);if(w)w.folderLink=v;}});
+  db.monthLinks=monthLinks;save().then(ok=>{if(ok!==false)alert('Collegamenti salvati.');});
+ };
+}
 function renderWorks(){const el=$('#workList');if(!db.works.length){el.innerHTML='<p class="hint">Ancora nessun lavoro. Aggiungi il primo per iniziare.</p>';return;}
  el.innerHTML=db.works.map(w=>{const tasks=w.tasks||[],done=tasks.filter(t=>t.done).length,pct=tasks.length?Math.round(done/tasks.length*100):0;const markers=projectMarkersHTML(w);const bookmarkColor=safeColor(w.workType==='ferie'?'#D32F2F':(w.color||'#1976D2'));return `<article class="workcard workcard-open" data-work-open="${escapeHTML(w.id)}" role="button" tabindex="0" aria-label="Apri scheda ${escapeHTML(w.title)}"><span class="workcard-bookmark" style="background:${bookmarkColor}" aria-hidden="true"></span><div class="cardtop"><div class="project-title-line"><h3>${escapeHTML(w.title)}</h3></div></div><p class="workcard-dates">${workOverallPeriodText(w)}</p><div class="workcard-controls">${markers}<button type="button" class="workcard-folder${validFolderLink(w.folderLink)?' linked':''}" data-work-folder="${escapeHTML(w.id)}" aria-label="Cartella NAS di ${escapeHTML(w.title)}" title="Cartella NAS"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 6h6l2 2h10v11H3z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></button><button type="button" class="workcard-delete" data-work-delete="${escapeHTML(w.id)}" aria-label="Elimina lavoro ${escapeHTML(w.title)}" title="Elimina lavoro"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div><div class="progress work-progress"><i style="width:${pct}%"></i></div><p class="workcard-completion">${done} di ${tasks.length} attività completate</p></article>`}).join('');
  el.querySelectorAll('[data-work-delete]').forEach(button=>button.onclick=e=>{e.preventDefault();e.stopPropagation();const work=db.works.find(w=>w.id===button.dataset.workDelete);if(!work)return;if(!confirm(`Eliminare il lavoro \"${work.title}\"? L'operazione non può essere annullata.`))return;db.works=db.works.filter(w=>w.id!==work.id);save();});
