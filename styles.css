@@ -624,3 +624,7 @@ button:disabled{
 #detailBody .task-extra-delete,#detailBody .task-extra-delete:hover{flex-basis:44px;width:44px;min-width:44px;height:44px;min-height:44px;background-size:38px 38px,100% 100%;}
 .workcard-open .workcard-controls button.project-flag,.workcard-open .workcard-controls button.project-extra-flag,.workcard-open .workcard-controls button.workcard-folder,.workcard-open .workcard-controls button.workcard-delete{top:auto!important;right:auto!important;margin:0!important;background-image:var(--ico),linear-gradient(#ffffff2e,#ffffff05)!important;background-size:46px 46px,100% 100%!important;background-position:center!important;background-repeat:no-repeat!important;}
 .workcard-open .workcard-controls button.workcard-folder,.workcard-open .workcard-controls button.workcard-folder.linked{background-color:#3b4a58;border-color:#ffffff66;}
+
+/* Pulsanti rettangolari a tutta larghezza, senza banda blu. */
+.workcard-open .workcard-controls{gap:8px;padding:0;background:none;border-radius:0;}
+.workcard-open .workcard-controls button.project-flag,.workcard-open .workcard-controls button.project-extra-flag,.workcard-open .workcard-controls button.workcard-folder,.workcard-open .workcard-controls button.workcard-delete{flex:1 1 0!important;width:auto;min-width:0;height:58px;min-height:58px;background-size:50px 50px,100% 100%!important;}
