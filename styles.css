@@ -695,3 +695,6 @@ button:disabled{
 #categoriesPanel summary{padding:10px 0;font-weight:700;cursor:pointer;}
 #categoriesPanel>button{margin-top:10px;}
 .folder-dialog input[type=color]{width:64px;height:44px;padding:4px;}
+
+.folder-dialog .type-timed{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.folder-dialog .type-timed input{width:22px;height:22px;}

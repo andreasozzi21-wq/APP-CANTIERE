@@ -1,4 +1,4 @@
-const CACHE='app-cantiere-v0111-iphone24';
+const CACHE='app-cantiere-v0111-iphone25';
 const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./notebook-icon.png','./calendar-icon.png','./helmet-icon.png','./gear-icon.png','./app-icon-180.png','./app-icon-192.png','./app-icon-512.png'];
 
 self.addEventListener('install',event=>{
