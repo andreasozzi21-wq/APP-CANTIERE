@@ -643,7 +643,6 @@ button:disabled{
  #calendarView .monthbar .iconbtn{width:28px;min-width:28px;padding:0;}
  #calendarView .monthbar #todayBtn,#calendarView .monthbar .month-link,#calendarView .monthbar .time-view{width:46px;min-width:46px;padding:0;font-size:12px;}
  #monthLabel small{font-size:10px;}
- #calendarView.week-view .monthbar button{height:36px;min-height:36px;}
 }
 /* In vista settimana le barre stanno in alto, sotto i numeri. */
 .week-view .calendar .week-row .eventbar.workbar-segment{translate:0 calc(48px + var(--work-lanes,1) * 26px - var(--rowh));}
@@ -680,3 +679,14 @@ button:disabled{
 .mini-grid u{display:block;height:2px;border-radius:1px;text-decoration:none;}
 .view-year .mini-grid{font-size:7px;}
 .view-year .mini-grid b{font-size:6px;}
+
+/* 2 settimane: caselle alte quanto lo spazio libero. */
+.week-view .calendar .week-row,.week-view .calendar .week-row .day{height:var(--rowh);}
+
+/* Barra del mese: stessa altezza in ogni vista. */
+@media (max-width:600px){
+ #calendarView .monthbar{height:30px;}
+ #monthLabel{line-height:15px;}
+ #monthLabel .week-title{line-height:16px;}
+ #monthLabel small{line-height:12px;}
+}

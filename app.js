@@ -663,3 +663,19 @@ load();
 })();
 // Con "Vai a mese e anno" in vista settimana si apre la prima settimana del mese.
 $('#calendarJumpForm').addEventListener('submit',()=>{if(calendarMode==='week'){cursor.setDate(4);renderCalendar();}else if(calendarMode!=='month')renderCalendar();});
+
+// Vista a 2 settimane: altezza delle caselle misurata sullo spazio realmente libero.
+function fitWeekRows(){
+ const grid=$('#calendar'),view=$('#calendarView');
+ grid.style.removeProperty('--rowh');
+ const row=grid.querySelector('.week-row');
+ if(calendarMode!=='week'||view.classList.contains('hidden')||!row)return;
+ const probe=document.createElement('div');probe.style.cssText='position:fixed;visibility:hidden;padding-bottom:env(safe-area-inset-bottom,0px)';document.body.appendChild(probe);
+ const safe=parseFloat(getComputedStyle(probe).paddingBottom)||0;probe.remove();
+ const free=innerHeight-(row.getBoundingClientRect().top+scrollY)-safe-2;
+ grid.style.setProperty('--rowh',Math.max(120,Math.floor(free/2))+'px');
+}
+addEventListener('resize',()=>requestAnimationFrame(fitWeekRows));
+new MutationObserver(()=>requestAnimationFrame(fitWeekRows)).observe($('#calendar'),{childList:true});
+new MutationObserver(()=>{if(!$('#calendarView').classList.contains('hidden'))requestAnimationFrame(fitWeekRows);}).observe($('#calendarView'),{attributes:true,attributeFilter:['class']});
+requestAnimationFrame(fitWeekRows);
