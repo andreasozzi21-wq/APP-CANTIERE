@@ -690,3 +690,8 @@ button:disabled{
  #monthLabel .week-title{line-height:16px;}
  #monthLabel small{line-height:12px;}
 }
+
+/* Categorie impegni: stesso layout dei collegamenti NAS. */
+#categoriesPanel summary{padding:10px 0;font-weight:700;cursor:pointer;}
+#categoriesPanel>button{margin-top:10px;}
+.folder-dialog input[type=color]{width:64px;height:44px;padding:4px;}

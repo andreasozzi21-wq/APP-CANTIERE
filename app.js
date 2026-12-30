@@ -111,7 +111,7 @@ const escapeHTML = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const safeColor = value => typeof value==='string' && /^#[0-9a-f]{6}$/i.test(value) ? value : '#657f91';
 // Attività aperte prima (per data prevista), completate dopo (per data/ora di completamento).
 function sortTaskRows(items,dateField){return items.map((item,index)=>({item,index})).sort((a,b)=>{const ad=!!a.item.done,bd=!!b.item.done;if(ad!==bd)return ad?1:-1;if(!ad){const da=a.item[dateField]||'9999-12-31',db=b.item[dateField]||'9999-12-31';return da.localeCompare(db)||a.index-b.index;}const ta=Number(a.item.completedAt)||Number.MAX_SAFE_INTEGER,tb=Number(b.item.completedAt)||Number.MAX_SAFE_INTEGER;return ta-tb||a.index-b.index;}).map(x=>x.item);}
-function render(){renderCalendar();renderWorks();renderNotes();renderSiteName();renderLinks();}
+function render(){renderCalendar();renderWorks();renderNotes();renderSiteName();renderLinks();renderCategories();}
 function switchView(v){document.querySelectorAll('.view').forEach(x=>x.classList.add('hidden'));$('#'+v+'View').classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.view===v));document.querySelector('.notes-book-button').classList.toggle('active',v==='notes');document.querySelector('.works-top-button').classList.toggle('active',v==='works');document.querySelector('.calendar-top-button').classList.toggle('active',v==='calendar');}
 document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>switchView(b.dataset.view));
 document.querySelector('.calendar-top-button').onclick=()=>switchView('calendar');
@@ -677,3 +677,14 @@ addEventListener('resize',()=>requestAnimationFrame(fitWeekRows));
 new MutationObserver(()=>requestAnimationFrame(fitWeekRows)).observe($('#calendar'),{childList:true});
 new MutationObserver(()=>{if(!$('#calendarView').classList.contains('hidden'))requestAnimationFrame(fitWeekRows);}).observe($('#calendarView'),{attributes:true,attributeFilter:['class']});
 requestAnimationFrame(fitWeekRows);
+
+// Impostazioni: categorie degli impegni.
+function renderCategories(){$('#categoryList').innerHTML=db.categories.map(c=>`<div class="categoryrow"><i class="dot" style="background:${safeColor(c.color)};width:13px;height:13px"></i><span>${escapeHTML(c.name)}</span><button class="secondary" data-cat="${escapeHTML(c.id)}">Modifica</button></div>`).join('');$('#categoryList').querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=db.categories.find(x=>x.id===b.dataset.cat);const name=prompt('Nome categoria:',c.name);if(name===null)return;const color=prompt('Colore esadecimale:',c.color);if(name.trim())c.name=name.trim();if(color&&/^#[0-9a-f]{6}$/i.test(color))c.color=color;save();});}
+$('#addCategoryBtn').onclick=()=>{
+ const d=document.createElement('dialog');d.className='folder-dialog';
+ d.innerHTML='<form><h2>Aggiungi categoria</h2><div class="field"><label for="categoryName">Nome</label><input id="categoryName" maxlength="80" placeholder="Nuova categoria" required></div><div class="field"><label for="categoryColor">Colore</label><input id="categoryColor" type="color" value="#3978a8"></div><div class="folder-actions"><button type="button" class="secondary">Annulla</button><button type="submit" class="primary">Aggiungi</button></div></form>';
+ d.querySelector('button[type=button]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+ d.querySelector('form').onsubmit=e=>{e.preventDefault();const name=d.querySelector('#categoryName').value.trim();if(!name)return;db.categories.push({id:uid(),name,color:d.querySelector('#categoryColor').value});d.close();save();};
+ document.body.appendChild(d);d.showModal();
+};
+renderCategories();
