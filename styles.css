@@ -646,4 +646,37 @@ button:disabled{
  #calendarView.week-view .monthbar button{height:36px;min-height:36px;}
 }
 /* In vista settimana le barre stanno in alto, sotto i numeri. */
-.week-view .calendar .week-row .eventbar.workbar-segment{translate:0 calc(62px + var(--work-lanes,1) * 26px - var(--rowh));}
+.week-view .calendar .week-row .eventbar.workbar-segment{translate:0 calc(48px + var(--work-lanes,1) * 26px - var(--rowh));}
+
+/* Viste a più mesi. */
+.view-options{display:grid;grid-template-columns:1fr 1fr;gap:0 10px;}
+.multi-view .calendar-wrap,.multi-view .legend,.multi-view .hint{display:none!important;}
+#multiView:empty{display:none;}
+#multiView{display:grid;gap:6px;height:calc(100vh - 140px);height:calc(100dvh - 124px - env(safe-area-inset-bottom,0px));min-height:300px;}
+#multiView.view-m2{grid-template-rows:repeat(2,minmax(0,1fr));}
+#multiView.view-m3{grid-template-rows:repeat(3,minmax(0,1fr));}
+#multiView.view-m6{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));}
+#multiView.view-year{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:4px;}
+.month-block{display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;background:#fff;border:1px solid #d5dee4;border-radius:9px;cursor:pointer;}
+.month-block h3{margin:0;padding:2px 6px;font-size:11px;line-height:14px;text-align:center;color:#fff;background:#172b3a;}
+.view-year h3{font-size:9px;}
+#calendarView #multiView .calendar.mini-cal{display:grid;flex:1;min-height:0;min-width:0;width:100%;grid-template-columns:repeat(7,minmax(0,1fr));pointer-events:none;border:0;border-radius:0;}
+#calendarView #multiView .mini-cal .weekday{padding:0;font-size:8px;line-height:10px;min-height:0;}
+#calendarView #multiView .mini-cal .week-row{height:auto;min-height:0;min-width:0;overflow:hidden;--lane-h:min(12px,calc(60px / max(var(--work-lanes),1) / 3));}
+#calendarView #multiView.view-m2 .week-row{--lane-h:min(13px,calc(33px / max(var(--work-lanes),1)));}
+#calendarView #multiView.view-m3 .week-row{--lane-h:min(10px,calc(19px / max(var(--work-lanes),1)));}
+#calendarView #multiView .mini-cal .week-row .day{height:100%;min-height:0;min-width:0;padding:8px 1px 0;overflow:hidden;}
+#calendarView #multiView .mini-cal .week-marker{height:8px;line-height:8px;font-size:7px;}
+#calendarView #multiView .mini-cal .daynum{font-size:8px;line-height:9px;margin:0;}
+#calendarView #multiView .daylong{display:none;}
+#calendarView #multiView .mini-cal .eventbar.commitment{display:block;min-height:0;height:8px;margin:0;padding:0 1px;font-size:7px;line-height:8px;overflow:hidden;white-space:nowrap;width:100%;}
+#calendarView #multiView .mini-cal .eventbar.workbar-segment{height:max(2px,calc(var(--lane-h) - 1px));min-height:0;margin-top:0;margin-bottom:0;padding:0 2px;font-size:min(9px,calc(var(--lane-h) - 1px));line-height:calc(var(--lane-h) - 1px);overflow:hidden;white-space:nowrap;}
+.mini-grid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);text-align:center;font-size:9px;padding:1px;}
+.mini-grid b{color:#667985;font-size:8px;}
+.mini-grid span{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;min-height:0;}
+.mini-grid span.off{color:#c62828;}
+.mini-grid span.now{background:#fdf0df;border-radius:4px;font-weight:900;}
+.mini-grid i{display:flex;flex-direction:column;gap:1px;width:80%;min-height:2px;}
+.mini-grid u{display:block;height:2px;border-radius:1px;text-decoration:none;}
+.view-year .mini-grid{font-size:7px;}
+.view-year .mini-grid b{font-size:6px;}

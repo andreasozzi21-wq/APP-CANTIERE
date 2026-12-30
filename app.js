@@ -121,28 +121,77 @@ document.querySelector('.notes-book-button').onclick=()=>switchView('notes');
 function renderSiteName(){const name=(db.siteName||'APP CANTIERE').trim()||'APP CANTIERE';$('#siteNameHeading').textContent=name;$('#siteNameInput').value=name;}
 $('#siteNameForm').onsubmit=e=>{e.preventDefault();const name=$('#siteNameInput').value.trim();if(!name)return;db.siteName=name;save();};
 $('#siteNameCancel').onclick=()=>renderSiteName();
-// Vista del calendario: mese oppure settimana.
+// Viste: 2 settimane, 1-3 mesi a griglia, 6-12 mesi in piccolo.
+const VIEW_NAMES={week:'2 SETTIMANE',month:'MESE',m2:'BIMESTRE',m3:'TRIMESTRE',m6:'SEMESTRE',year:'ANNO'};
 var calendarMode;
-try{calendarMode=localStorage.getItem('app-cantiere-view')==='week'?'week':'month';}catch{calendarMode='month';}
+try{calendarMode=localStorage.getItem('app-cantiere-view');}catch{}
+if(!VIEW_NAMES[calendarMode])calendarMode='month';
+const thursdayOf=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()-((d.getDay()+6)%7)+3,12);
+const isoWeek=t=>Math.floor((Date.UTC(t.getFullYear(),t.getMonth(),t.getDate())-Date.UTC(t.getFullYear(),0,1))/604800000)+1;
+const longMonth=d=>d.toLocaleDateString('it-IT',{month:'long'}).toUpperCase();
 function updateCalendarTitle(isWeek){
  const label=$('#monthLabel');$('#calendarView').classList.toggle('week-view',isWeek);
  if(!isWeek){label.textContent=cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});return;}
- const year=cursor.getFullYear(),ordinal=Math.ceil(cursor.getDate()/7);
- const days=Math.round((Date.UTC(year,cursor.getMonth(),cursor.getDate())-Date.UTC(year,0,1))/86400000);
- label.innerHTML=`<span class="week-title">${ordinal}ª W ${cursor.toLocaleDateString('it-IT',{month:'long'}).toUpperCase()} ${year}</span><small>Settimana ${Math.floor(days/7)+1} - ${year}</small>`;
+ const a=cursor,b=new Date(a.getFullYear(),a.getMonth(),a.getDate()+7,12),n=d=>Math.ceil(d.getDate()/7)+'ª';
+ const top=a.getMonth()===b.getMonth()?`${n(a)} - ${n(b)} W ${longMonth(a)} ${a.getFullYear()}`:`${n(a)} W ${longMonth(a).slice(0,3)} - ${n(b)} W ${longMonth(b).slice(0,3)} ${b.getFullYear()}`;
+ const low=a.getFullYear()===b.getFullYear()?`W ${isoWeek(a)} - ${isoWeek(b)} ${a.getFullYear()}`:`W ${isoWeek(a)} ${a.getFullYear()} - ${isoWeek(b)} ${b.getFullYear()}`;
+ label.innerHTML=`<span class="week-title">${top}</span><small>${low}</small>`;
 }
-function setCalendarMode(mode){calendarMode=mode;try{localStorage.setItem('app-cantiere-view',mode);}catch{}renderCalendar();}
+// La settimana corrente sta sotto quella precedente.
+function weekWindowFor(date){const t=thursdayOf(date);t.setDate(t.getDate()-7);return t;}
+function setCalendarMode(mode){
+ const today=new Date(),shown=calendarMode==='week'?new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+7,12):new Date(cursor);
+ const current=shown.getFullYear()===today.getFullYear()&&shown.getMonth()===today.getMonth();
+ if(mode==='week')cursor=weekWindowFor(current?today:new Date(shown.getFullYear(),shown.getMonth(),11,12));
+ else cursor=new Date(shown.getFullYear(),shown.getMonth(),1,12);
+ calendarMode=mode;try{localStorage.setItem('app-cantiere-view',mode);}catch{}renderCalendar();
+}
+function openMonth(y,m){cursor=new Date(y,m,1,12);calendarMode='month';try{localStorage.setItem('app-cantiere-view','month');}catch{}renderCalendar();}
+function workDaysMap(){
+ const map={},add=(iso,color)=>{(map[iso]||(map[iso]=[])).includes(color)||map[iso].push(color);};
+ db.works.forEach(w=>[w,...(w.intervals||[])].forEach(r=>{if(!r.start||!r.end)return;for(let d=r.start,i=0;d<=r.end&&i<800;d=shiftDate(d,1),i++)if(!isNonWorkingDate(d)||r.start===r.end)add(d,safeColor(w.workType==='ferie'?FERIE_COLOR:w.color));}));
+ db.commitments.forEach(c=>c.date&&add(c.date,'#667985'));
+ return map;
+}
+function miniMonth(y,m,days){
+ const offset=(new Date(y,m,1).getDay()+6)%7,count=new Date(y,m+1,0).getDate(),today=todayISO();
+ let cells=['L','M','M','G','V','S','D'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(offset);
+ for(let d=1;d<=count;d++){const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  cells+=`<span class="${isNonWorkingDate(iso)?'off':''}${iso===today?' now':''}">${d}<i>${(days[iso]||[]).slice(0,3).map(c=>`<u style="background:${c}"></u>`).join('')}</i></span>`;}
+ return `<div class="mini-grid">${cells}</div>`;
+}
 function renderCalendar(){
+ const size={m2:2,m3:3,m6:6,year:12}[calendarMode];
+ $('#calendarView').classList.toggle('multi-view',!!size);
+ let host=$('#multiView');if(!host){host=document.createElement('div');host.id='multiView';$('#calendar').closest('.calendar-wrap').after(host);}
+ if(!size){host.innerHTML='';return renderGrid();}
+ const mode=calendarMode,year=cursor.getFullYear(),first=mode==='year'?0:cursor.getMonth(),days=size>3?workDaysMap():null;
+ const months=Array.from({length:size},(_,i)=>new Date(year,first+i,1,12));
+ const blocks=months.map(d=>{
+  let body;
+  if(size>3)body=miniMonth(d.getFullYear(),d.getMonth(),days);
+  else{calendarMode='month';cursor=new Date(d);renderGrid();const g=$('#calendar'),weeks=Number(g.style.getPropertyValue('--weeks'))||5;body=`<div class="calendar mini-cal" style="grid-template-rows:auto repeat(${weeks},minmax(0,1fr))">${g.innerHTML}</div>`;}
+  return `<div class="month-block" role="button" tabindex="0" data-y="${d.getFullYear()}" data-m="${d.getMonth()}"><h3>${longMonth(d)} ${d.getFullYear()}</h3>${body}</div>`;
+ });
+ calendarMode=mode;cursor=new Date(year,mode==='year'?cursor.getMonth():first,1,12);
+ $('#calendarView').classList.remove('week-view');
+ const last=months[size-1];
+ $('#monthLabel').textContent=mode==='year'?String(year):year===last.getFullYear()?`${longMonth(months[0])} - ${longMonth(last)} ${year}`:`${longMonth(months[0]).slice(0,3)} ${year} - ${longMonth(last).slice(0,3)} ${last.getFullYear()}`;
+ updateMonthLinkButton();
+ host.className='view-'+mode;host.innerHTML=blocks.join('');
+ host.querySelectorAll('.month-block').forEach(el=>{const go=()=>openMonth(Number(el.dataset.y),Number(el.dataset.m));el.onclick=go;el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go();}};});
+}
+function renderGrid(){
  const isWeek=calendarMode==='week';
  // In vista settimana il cursore è il giovedì: decide mese e anno della settimana.
- if(isWeek)cursor.setDate(cursor.getDate()-((cursor.getDay()+6)%7)+3);
+ if(isWeek)cursor=thursdayOf(cursor);
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1);
  // Griglia lunedì-domenica: parte dal lunedì della prima settimana e termina
  // la domenica dell'ultima settimana che contiene un giorno del mese.
  const offset=(first.getDay()+6)%7;
  const start=isWeek?new Date(y,m,cursor.getDate()-3):new Date(y,m,1-offset);
  const daysInMonth=new Date(y,m+1,0).getDate();
- const weekCount=isWeek?1:Math.ceil((offset+daysInMonth)/7);
+ const weekCount=isWeek?2:Math.ceil((offset+daysInMonth)/7);
  updateCalendarTitle(isWeek);
  updateMonthLinkButton();
  const names=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];let html=names.map(n=>`<div class="weekday">${n}</div>`).join('');
@@ -300,7 +349,7 @@ function closeCalendarJump(){jumpDialog.close();}
 $('#calendarJumpClose').onclick=closeCalendarJump;$('#calendarJumpCancel').onclick=closeCalendarJump;
 $('#calendarJumpForm').onsubmit=e=>{e.preventDefault();const year=Number(jumpYear.value),monthText=jumpMonth.value.trim().toLocaleLowerCase('it-IT');let month=jumpMonths.findIndex(name=>name.toLocaleLowerCase('it-IT')===monthText);if(month<0&&/^\d{1,2}$/.test(monthText)){const n=Number(monthText);if(n>=1&&n<=12)month=n-1;}jumpMonth.setCustomValidity(month<0?'Inserisci un mese valido, ad esempio Ottobre.':'');if(!Number.isSafeInteger(year)){jumpYear.setCustomValidity('Inserisci un anno intero valido.');}else{const testDate=new Date(0);testDate.setFullYear(year,Math.max(0,month),1);testDate.setHours(12,0,0,0);jumpYear.setCustomValidity(Number.isNaN(testDate.getTime())?'L’anno inserito non è valido.':'');}if(!jumpMonth.reportValidity()||!jumpYear.reportValidity())return;const target=new Date(0);target.setFullYear(year,month,1);target.setHours(12,0,0,0);cursor=target;closeCalendarJump();renderCalendar();};
 jumpMonth.addEventListener('input',()=>jumpMonth.setCustomValidity(''));jumpYear.addEventListener('input',()=>jumpYear.setCustomValidity(''));
-const stepCalendar=dir=>{if(calendarMode==='week')cursor.setDate(cursor.getDate()+7*dir);else{cursor.setDate(1);cursor.setMonth(cursor.getMonth()+dir);}renderCalendar();};$('#prevMonth').onclick=()=>stepCalendar(-1);$('#nextMonth').onclick=()=>stepCalendar(1);$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');renderCalendar();openDaySummary(today)};
+const stepCalendar=dir=>{if(calendarMode==='week')cursor.setDate(cursor.getDate()+7*dir);else{cursor.setDate(1);if(calendarMode==='year')cursor.setFullYear(cursor.getFullYear()+dir);else cursor.setMonth(cursor.getMonth()+dir);}renderCalendar();};$('#prevMonth').onclick=()=>stepCalendar(-1);$('#nextMonth').onclick=()=>stepCalendar(1);$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');if(calendarMode==='week')cursor=weekWindowFor(cursor);renderCalendar();openDaySummary(today)};
 // Trascinamento diretto sul calendario: mouse, penna e touch.
 let calendarDrag=null;
 // Lo spostamento si attiva solo tenendo premuta la barra per LONG_PRESS_MS.
@@ -358,8 +407,9 @@ function openWorkFolder(id,key='folderLink',title='Cartella NAS'){
  document.body.appendChild(d);d.showModal();
 }
 // Un collegamento per ogni mese: tocco per aprirlo, pressione prolungata per cambiarlo.
-const monthKey=()=>`${cursor.getFullYear()}-${String(cursor.getMonth()+1).padStart(2,'0')}`;
-const monthName=()=>cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+const shownDate=()=>calendarMode==='week'?new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+7,12):cursor;
+const monthKey=()=>`${shownDate().getFullYear()}-${String(shownDate().getMonth()+1).padStart(2,'0')}`;
+const monthName=()=>shownDate().toLocaleDateString('it-IT',{month:'long',year:'numeric'});
 function updateMonthLinkButton(){const b=$('#monthLinkBtn');if(!b)return;const linked=validFolderLink(db.monthLinks?.[monthKey()]);b.classList.toggle('linked',linked);b.setAttribute('aria-label',`File di ${monthName()}${linked?'':' (da collegare)'}`);}
 function editMonthLink(){
  const key=monthKey(),current=db.monthLinks?.[key]||'';
@@ -606,11 +656,10 @@ load();
 // Pulsante TIME: scelta della vista.
 (()=>{const b=$('#timeViewBtn');if(!b)return;
  b.onclick=()=>{const d=document.createElement('dialog');d.className='folder-dialog view-dialog';
-  d.innerHTML='<h2>Vista calendario</h2><button type="button" data-mode="week">SETTIMANA</button><button type="button" data-mode="month">MESE</button><button type="button" disabled>ANNO (in arrivo)</button><button type="button" data-cancel class="secondary">Annulla</button>';
+  d.innerHTML='<h2>Vista calendario</h2><div class="view-options">'+Object.entries(VIEW_NAMES).map(([k,v])=>`<button type="button" data-mode="${k}">${v}</button>`).join('')+'</div><button type="button" data-cancel class="secondary">Annulla</button>';
   d.querySelectorAll('[data-mode]').forEach(x=>{x.className=x.dataset.mode===calendarMode?'primary':'secondary';x.onclick=()=>{d.close();setCalendarMode(x.dataset.mode);};});
-  d.querySelectorAll('[disabled]').forEach(x=>x.className='secondary');
   d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
   document.body.appendChild(d);d.showModal();};
 })();
 // Con "Vai a mese e anno" in vista settimana si apre la prima settimana del mese.
-$('#calendarJumpForm').addEventListener('submit',()=>{if(calendarMode==='week'){cursor.setDate(4);renderCalendar();}});
+$('#calendarJumpForm').addEventListener('submit',()=>{if(calendarMode==='week'){cursor.setDate(4);renderCalendar();}else if(calendarMode!=='month')renderCalendar();});
