@@ -464,7 +464,7 @@ function renderWorks(){const el=$('#workList');if(!db.works.length){el.innerHTML
 }
 let activityEditing=null;
 function showWork(id){const w=db.works.find(x=>x.id===id);if(!w)return;w.tasks=w.tasks||[];w.extraActivities=w.extraActivities||[];$('#detailTitle').textContent=w.title;$('#detailProjectMarkers').innerHTML=projectMarkersHTML(w);const tasks=sortTaskRows(w.tasks,'date'),extra=sortTaskRows(w.extraActivities,'date');$('#detailBody').innerHTML=`<p class="taskmeta work-interval-summary">${escapeHTML(workIntervalsText(w))}${w.description?' · '+escapeHTML(w.description):''}</p><section class="daily-activities"><div class="activity-section-head"><h3>Attività giornaliere</h3><button type="button" class="primary add-activity-button" data-add-activity="daily">＋ Aggiungi</button></div><div class="daily-task-list">${tasks.length?tasks.map(t=>`<div class="taskrow daily-taskrow ${t.done?'done':''}" data-daily-card="${escapeHTML(t.id)}" role="button" tabindex="0" aria-label="Apri attività giornaliera ${escapeHTML(t.text)}"><div class="taskrow-main"><input type="checkbox" data-task="${escapeHTML(t.id)}" ${t.done?'checked':''} aria-label="Segna completata"><span><b>${escapeHTML(t.text)}</b><small class="taskmeta">${(t.startDate||t.date)===(t.endDate||t.date)?'Data: '+fmt(t.startDate||t.date):'Dal '+fmt(t.startDate||t.date)+' al '+fmt(t.endDate||t.date)}${t.originalDate&&t.originalDate!==t.date?' · Originaria: '+fmt(t.originalDate):''}${t.notes?' · '+escapeHTML(t.notes):''}</small></span></div><div class="taskrow-actions"><button type="button" class="danger task-extra-delete" data-daily-delete="${escapeHTML(t.id)}" aria-label="Elimina attività" title="Elimina"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`).join(''):'<p class="hint">Nessuna attività giornaliera inserita.</p>'}</div></section><section class="extra-activities"><div class="activity-section-head"><h3>Attività extra commessa</h3><button type="button" class="primary add-activity-button" data-add-activity="extra">＋ Aggiungi</button></div><div class="extra-activity-list">${extra.length?extra.map(a=>`<div class="taskrow extra-taskrow ${a.done?'done':''}" data-extra-card="${escapeHTML(a.id)}" role="button" tabindex="0" aria-label="Apri attività extra commessa ${escapeHTML(a.title)}"><input type="checkbox" data-extra-task="${escapeHTML(a.id)}" ${a.done?'checked':''} aria-label="Segna completata"><span class="extra-task-content"><b>${escapeHTML(a.title)}</b><small class="taskmeta">${(a.startDate||a.date)===(a.endDate||a.date)?'Data: '+(a.date?fmt(a.startDate||a.date):'Data non definita'):'Dal '+fmt(a.startDate||a.date)+' al '+fmt(a.endDate||a.date)}${a.notes?' · '+escapeHTML(a.notes):' · Nessuna nota'}</small></span><div class="taskrow-actions"><button type="button" class="danger task-extra-delete" data-extra-delete="${escapeHTML(a.id)}" aria-label="Elimina attività extra" title="Elimina"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M9 7V4h6v3m-9 0 1 13h10l1-13M10 10v7m4-7v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div>`).join(''):'<p class="hint">Nessuna attività extra commessa inserita.</p>'}</div></section>`;
- if(!$('#detailDialog').open)$('#detailDialog').showModal();$('#editWork').onclick=()=>{ $('#detailDialog').close();editItem('work',id);};
+ if(!$('#detailDialog').open)$('#detailDialog').showModal();$('#notifyBtn').onclick=()=>openNotifyDialog(id);$('#editWork').onclick=()=>{ $('#detailDialog').close();editItem('work',id);};
  $('#detailBody').querySelectorAll('[data-add-activity]').forEach(b=>b.onclick=()=>openNewActivity(id,b.dataset.addActivity));
  $('#detailBody').querySelectorAll('[data-task]').forEach(c=>c.onchange=()=>{const t=w.tasks.find(x=>x.id===c.dataset.task);if(!t)return;t.done=c.checked;if(c.checked)t.completedAt=Date.now();else delete t.completedAt;save();showWork(id);});
  $('#detailBody').querySelectorAll('[data-daily-card]').forEach(card=>{const open=()=>openDailyActivity(id,card.dataset.dailyCard);card.onclick=e=>{if(e.target.closest('input,button'))return;open();};card.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===card){e.preventDefault();open();}};});
@@ -713,3 +713,77 @@ function editWorkType(id){
 }
 $('#addCategoryBtn').onclick=()=>editWorkType(null);
 syncWorkTypes();render();
+
+
+// Notifiche push: gli avvisi stanno nel lavoro, il server cloud li invia all'ora giusta.
+const UNITS={m:['minuti',60000],h:['ore',3600000],d:['giorni',86400000],w:['settimane',604800000]};
+const PUSH_KEY='app-cantiere-push';
+function pushConfig(){try{return JSON.parse(localStorage.getItem(PUSH_KEY))||{};}catch{return{};}}
+function setPushConfig(c){localStorage.setItem(PUSH_KEY,JSON.stringify(c));}
+function reminderList(){
+ const base=pushConfig().base||'08:00',now=Date.now(),out=[];
+ db.works.forEach(w=>(w.reminders||[]).forEach(r=>{
+  const unit=UNITS[r.unit];if(!unit||!(r.n>=0))return;
+  const timed=timedWorkTypes.includes(w.workType)&&w.startTime;
+  [w,...(w.intervals||[])].forEach(p=>{if(!p.start)return;const time=timed?w.startTime:base;
+   let start=new Date(`${p.start}T${time}:00`),at;
+   // giorni e settimane seguono il calendario, anche con il cambio dell'ora
+   if(r.unit==='d'||r.unit==='w'){const d=new Date(start);d.setDate(d.getDate()-r.n*(r.unit==='w'?7:1));at=d.getTime();}else at=start.getTime()-r.n*unit[1];
+   if(at>now-60000)out.push({id:`${w.id}|${at}`,at,title:w.title,body:`${fmt(p.start)}${timed?' alle '+time:''}`});});
+ }));
+ return out.sort((a,b)=>a.at-b.at).slice(0,300);
+}
+async function server(path,body){
+ const c=pushConfig();
+ const res=await fetch(c.url.replace(/\/+$/,'')+path,{method:'POST',headers:{Authorization:'Bearer '+c.key,'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||'Errore del server '+(data.status||res.status));
+ return data;
+}
+async function syncReminders(){
+ const c=pushConfig();if(!c.active||blockedData!==null)return;
+ try{const sub=await(await navigator.serviceWorker.ready).pushManager.getSubscription();if(!sub)throw new Error('Notifiche da riattivare');
+  await server('/sync',{device:c.device,subscription:sub.toJSON(),reminders:reminderList()});setPushStatus('Avvisi aggiornati sul server.');
+ }catch(e){setPushStatus('Avvisi non aggiornati: '+e.message);}
+}
+let syncTimer=null;
+const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(syncReminders,800);};
+const saveLocal=save;
+save=function(...args){return saveLocal(...args).then(ok=>{queueSync();return ok;});};
+addEventListener('online',queueSync);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync();});
+function setPushStatus(text){const el=$('#pushStatus');if(el)el.textContent=text;}
+async function enablePush(){
+ if(!('PushManager' in window)||!('Notification' in window))throw new Error('Apri l’app dall’icona sulla schermata Home (iOS 16.4 o successivo).');
+ if(await Notification.requestPermission()!=='granted')throw new Error('Permesso notifiche non concesso.');
+ const {key}=await server('/key');
+ const raw=Uint8Array.from(atob(key.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+ const reg=await navigator.serviceWorker.ready;
+ const old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+ await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:raw});
+ const c=pushConfig();setPushConfig({...c,active:true,device:c.device||uid()});
+ await syncReminders();
+}
+(()=>{const form=$('#pushForm');if(!form)return;const c=pushConfig();
+ $('#pushUrl').value=c.url||'';$('#pushKey').value=c.key||'';$('#pushBase').value=c.base||'08:00';
+ if(c.active)setPushStatus('Notifiche attive su questo dispositivo.');
+ const store=()=>{const url=$('#pushUrl').value.trim(),key=$('#pushKey').value.trim();if(!/^https:\/\//.test(url)||!key){alert('Inserisci l’indirizzo https del server e la chiave.');return false;}setPushConfig({...pushConfig(),url,key,base:$('#pushBase').value||'08:00'});return true;};
+ form.onsubmit=async e=>{e.preventDefault();if(!store())return;try{await enablePush();alert('Notifiche attivate.');}catch(x){alert(x.message);}};
+ $('#pushTest').onclick=async()=>{if(!store())return;try{await server('/test',{device:pushConfig().device});alert('Notifica di prova inviata.');}catch(x){alert(x.message);}};
+})();
+function openNotifyDialog(id){
+ const w=db.works.find(x=>x.id===id);if(!w)return;
+ const d=document.createElement('dialog');d.className='folder-dialog';
+ d.innerHTML='<form><h2>Avvisami</h2><p class="taskmeta"></p><div id="notifyList"></div><div class="field"><label for="notifyN">Quanto prima dell’evento</label><input id="notifyN" type="number" inputmode="numeric" min="0" max="999" value="1" required></div><div class="field"><label for="notifyUnit">Unità</label><select id="notifyUnit"><option value="m">Minuti prima</option><option value="h">Ore prima</option><option value="d" selected>Giorni prima</option><option value="w">Settimane prima</option></select></div><div class="folder-actions"><button type="button" class="secondary" data-cancel>Chiudi</button><button type="submit" class="primary">Aggiungi avviso</button></div></form>';
+ d.querySelector('p').textContent=w.title+(pushConfig().active?'':' · attiva le notifiche in Impostazioni');
+ const list=()=>{const box=d.querySelector('#notifyList');box.innerHTML=(w.reminders||[]).map((r,i)=>`<div class="notify-row"><span>${Number(r.n)} ${UNITS[r.unit]?.[0]||''} prima</span><button type="button" class="danger" data-i="${i}">Elimina</button></div>`).join('');
+  box.querySelectorAll('[data-i]').forEach(b=>b.onclick=async()=>{const work=db.works.find(x=>x.id===id);work.reminders.splice(Number(b.dataset.i),1);await save();reopen();});};
+ const reopen=()=>{d.close();openNotifyDialog(id);};
+ list();
+ d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+ d.querySelector('form').onsubmit=async e=>{e.preventDefault();const n=Math.floor(Number(d.querySelector('#notifyN').value)),unit=d.querySelector('#notifyUnit').value;
+  if((w.reminders||[]).some(r=>r.n===n&&r.unit===unit))return alert('Questo avviso c’è già.');
+  w.reminders=[...(w.reminders||[]),{n,unit}];await save();showWork(id);reopen();};
+ document.body.appendChild(d);d.showModal();
+}
+queueSync();

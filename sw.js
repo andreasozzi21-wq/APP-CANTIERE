@@ -1,4 +1,4 @@
-const CACHE='app-cantiere-v0111-iphone27';
+const CACHE='app-cantiere-v0111-iphone29';
 const FILES=['./','./index.html','./styles.css','./app.js','./manifest.webmanifest','./notebook-icon.png','./calendar-icon.png','./helmet-icon.png','./gear-icon.png','./app-icon-180.png','./app-icon-192.png','./app-icon-512.png'];
 
 self.addEventListener('install',event=>{
@@ -38,4 +38,13 @@ self.addEventListener('fetch',event=>{
       return new Response('Contenuto non disponibile offline.',{status:503,headers:{'Content-Type':'text/plain; charset=utf-8'}});
     }
   })());
+});
+
+self.addEventListener('push',event=>{
+  let m={};try{m=event.data.json();}catch{}
+  event.waitUntil(self.registration.showNotification(m.title||'APP CANTIERE',{body:m.body||'',tag:m.tag,icon:'./app-icon-192.png'}));
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({type:'window'}).then(list=>list.length?list[0].focus():self.clients.openWindow('./')));
 });

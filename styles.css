@@ -712,3 +712,11 @@ button:disabled{
 .folder-dialog .field label{margin:0;line-height:1.3;}
 .folder-dialog .type-timed{margin:2px 0 4px;}
 .folder-dialog .folder-actions{margin-top:24px;flex-wrap:wrap;}
+
+
+/* Notifiche. */
+.notify-btn{display:block;margin:0 0 8px;}
+.notify-row{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.notify-row span{flex:1;}
+#pushForm input,.folder-dialog select,.folder-dialog input[type=number]{display:block;width:100%;min-width:0;height:44px;font-size:16px;}
+#pushForm .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}

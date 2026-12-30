@@ -76,6 +76,17 @@
         <p>I dati vengono salvati in questo browser sul dispositivo. Esporta periodicamente una copia di sicurezza.</p>
         <div class="actions"><button id="exportBtn" class="secondary">Esporta backup JSON</button><label class="secondary filelabel">Importa backup<input id="importFile" type="file" accept="application/json"></label></div>
       </div>
+      <div class="panel">
+        <h3>Notifiche</h3>
+        <p>Dati del server cloud. Restano solo su questo dispositivo.</p>
+        <form id="pushForm">
+          <div class="field"><label for="pushUrl">Indirizzo del server</label><input id="pushUrl" type="url" autocapitalize="off" placeholder="https://..."></div>
+          <div class="field"><label for="pushKey">Chiave</label><input id="pushKey" type="password" autocomplete="off"></div>
+          <div class="field"><label for="pushBase">Ora di riferimento per lavori senza orario</label><input id="pushBase" type="time" value="08:00"></div>
+          <div class="actions"><button type="submit" class="primary">Attiva notifiche</button><button type="button" class="secondary" id="pushTest">Invia prova</button></div>
+        </form>
+        <p class="small" id="pushStatus">Notifiche non attive.</p>
+      </div>
       <div class="panel"><h3>Stato</h3><p id="offlineStatus">Controllo funzionamento offline…</p><p class="small">Questa è una prima versione di prova. La sincronizzazione con il NAS sarà aggiunta in una fase successiva.</p></div>
     </section>
   </main>
@@ -89,6 +100,7 @@
   </dialog>
   <dialog id="detailDialog">
     <div class="dialog-head detail-dialog-head"><div class="detail-title-line"><h2 id="detailTitle"></h2><div id="detailProjectMarkers" class="detail-project-markers" aria-label="Segnalatori del lavoro"></div></div><button id="editWork" class="secondary detail-edit-work">Modifica lavoro</button><button id="detailClose" class="iconbtn">×</button></div>
+    <button type="button" id="notifyBtn" class="secondary notify-btn">🔔 Avvisami</button>
     <div id="detailBody"></div>
   </dialog>
   <dialog id="activityDialog">
