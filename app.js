@@ -94,7 +94,7 @@ const FERIE_COLOR = '#D32F2F';
 const timedWorkTypes = ['presa_visione','offerta','riunione'];
 // Tipologie di lavoro: quelle di partenza si possono rinominare, altre si aggiungono.
 const DEFAULT_WORK_TYPES=[{id:'presa_visione',name:'Presa visione',prefix:'P.V',timed:true},{id:'lavoro',name:'Lavoro',prefix:'',timed:false},{id:'riunione',name:'Riunione',prefix:'MEET',timed:true},{id:'offerta',name:'Offerta',prefix:'OFFERT.',timed:true},{id:'ferie',name:'Ferie',prefix:'FERIE',timed:false}];
-function workTypes(){const saved=db?.workTypes||[];return [...DEFAULT_WORK_TYPES.map(d=>saved.find(t=>t.id===d.id)||d),...saved.filter(t=>!DEFAULT_WORK_TYPES.some(d=>d.id===t.id))];}
+function workTypes(){const saved=db?.workTypes||[];return [...DEFAULT_WORK_TYPES.map(d=>saved.find(t=>t.id===d.id)||d),...saved.filter(t=>!DEFAULT_WORK_TYPES.some(d=>d.id===t.id))].filter(t=>!t.removed);}
 function syncWorkTypes(){timedWorkTypes.length=0;workTypes().forEach(t=>{workTypePrefixes[t.id]=escapeHTML(t.prefix||'');if(t.timed)timedWorkTypes.push(t.id);});}
 const quarterMinutes = ['00','15','30','45'];
 // Festività nazionali italiane (escluse quelle comunali/locali).
@@ -692,10 +692,17 @@ function renderWorkTypes(){
 }
 function editWorkType(id){
  const t=workTypes().find(x=>x.id===id),d=document.createElement('dialog');d.className='folder-dialog';
- d.innerHTML=`<form><h2>${t?'Modifica':'Aggiungi'} tipologia</h2><div class="field"><label for="typeName">Nome</label><input id="typeName" maxlength="40" required></div><div class="field"><label for="typePrefix">Sigla nel calendario (facoltativa)</label><input id="typePrefix" maxlength="8"></div>${id==='ferie'?'':'<label class="type-timed"><input id="typeTimed" type="checkbox"> Con orario di inizio e fine</label>'}<div class="folder-actions"><button type="button" class="secondary">Annulla</button><button type="submit" class="primary">Salva</button></div></form>`;
+ d.innerHTML=`<form><h2>${t?'Modifica':'Aggiungi'} tipologia</h2><div class="field"><label for="typeName">Nome</label><input id="typeName" maxlength="40" required></div><div class="field"><label for="typePrefix">Sigla nel calendario (facoltativa)</label><input id="typePrefix" maxlength="8"></div>${id==='ferie'?'':'<label class="type-timed"><input id="typeTimed" type="checkbox"> Con orario di inizio e fine</label>'}<div class="folder-actions">${t&&id!=='lavoro'?'<button type="button" class="danger" data-delete-type>Elimina</button>':''}<button type="button" class="secondary" data-cancel>Annulla</button><button type="submit" class="primary">Salva</button></div></form>`;
  d.querySelector('#typeName').value=t?.name||'';d.querySelector('#typePrefix').value=t?.prefix||'';
  const timed=d.querySelector('#typeTimed');if(timed)timed.checked=!!t?.timed;
- d.querySelector('button[type=button]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+ d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+ const del=d.querySelector('[data-delete-type]');if(del)del.onclick=()=>{
+  const used=db.works.filter(w=>(w.workType||'lavoro')===id).length;
+  if(used)return alert(`Non puoi eliminare "${t.name}": è usata da ${used} ${used===1?'lavoro':'lavori'}. Cambia prima la tipologia.`);
+  if(!confirm(`Eliminare la tipologia "${t.name}"?`))return;
+  const rest=(db.workTypes||[]).filter(x=>x.id!==id);
+  db.workTypes=DEFAULT_WORK_TYPES.some(x=>x.id===id)?[...rest,{...t,removed:true}]:rest;
+  d.close();save();};
  d.querySelector('form').onsubmit=e=>{e.preventDefault();const name=d.querySelector('#typeName').value.trim();if(!name)return;
   if(workTypes().some(x=>x.id!==id&&x.name.toLowerCase()===name.toLowerCase()))return alert('Esiste già una tipologia con questo nome.');
   const item={id:id||uid(),name,prefix:d.querySelector('#typePrefix').value.trim(),timed:!!timed?.checked};

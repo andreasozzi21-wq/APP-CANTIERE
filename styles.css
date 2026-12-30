@@ -698,3 +698,8 @@ button:disabled{
 
 .folder-dialog .type-timed{display:flex;align-items:center;gap:10px;margin-top:12px;}
 .folder-dialog .type-timed input{width:22px;height:22px;}
+
+/* Tipologie: pulsanti Modifica allineati a destra. */
+#categoryList .categoryrow{display:flex;align-items:center;gap:12px;}
+#categoryList .categoryrow span{flex:1;min-width:0;width:auto;height:auto;background:none;overflow-wrap:anywhere;}
+#categoryList .categoryrow button{flex:0 0 96px;width:96px;}
