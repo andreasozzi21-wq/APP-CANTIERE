@@ -628,3 +628,22 @@ button:disabled{
 /* Pulsanti rettangolari a tutta larghezza, senza banda blu. */
 .workcard-open .workcard-controls{gap:8px;padding:0;background:none;border-radius:0;}
 .workcard-open .workcard-controls button.project-flag,.workcard-open .workcard-controls button.project-extra-flag,.workcard-open .workcard-controls button.workcard-folder,.workcard-open .workcard-controls button.workcard-delete{flex:1 1 0!important;width:auto;min-width:0;height:58px;min-height:58px;background-size:50px 50px,100% 100%!important;}
+
+/* Pulsante TIME e vista settimanale. */
+.monthbar .time-view{align-self:stretch;box-sizing:border-box;width:var(--today-w,56px);min-width:var(--today-w,56px);padding:0;border:1px solid #6b8193;border-radius:9px;background:#2c4356;color:#ffc53d;font-weight:900;font-size:12px;white-space:nowrap;box-shadow:inset 0 1px 0 #ffffff33,0 2px 3px #0004;cursor:pointer;}
+.view-dialog button{display:block;width:100%;margin-top:10px;min-height:46px;}
+.view-dialog button:disabled{opacity:.45;}
+#monthLabel .week-title{display:block;line-height:1.2;}
+#monthLabel small{display:block;font-size:11px;font-weight:600;color:#667985;}
+.week-view .week-row{--lane-h:26px!important;}
+.week-view .calendar .eventbar.workbar-segment{font-size:12px!important;}
+@media (max-width:600px){
+ #calendarView .monthbar{gap:3px;flex-wrap:nowrap;}
+ #calendarView .monthbar h2{flex:1 1 0;min-width:0;text-align:center;font-size:13px;}
+ #calendarView .monthbar .iconbtn{width:28px;min-width:28px;padding:0;}
+ #calendarView .monthbar #todayBtn,#calendarView .monthbar .month-link,#calendarView .monthbar .time-view{width:46px;min-width:46px;padding:0;font-size:12px;}
+ #monthLabel small{font-size:10px;}
+ #calendarView.week-view .monthbar button{height:36px;min-height:36px;}
+}
+/* In vista settimana le barre stanno in alto, sotto i numeri. */
+.week-view .calendar .week-row .eventbar.workbar-segment{translate:0 calc(62px + var(--work-lanes,1) * 26px - var(--rowh));}

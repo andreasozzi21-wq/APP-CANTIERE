@@ -121,15 +121,29 @@ document.querySelector('.notes-book-button').onclick=()=>switchView('notes');
 function renderSiteName(){const name=(db.siteName||'APP CANTIERE').trim()||'APP CANTIERE';$('#siteNameHeading').textContent=name;$('#siteNameInput').value=name;}
 $('#siteNameForm').onsubmit=e=>{e.preventDefault();const name=$('#siteNameInput').value.trim();if(!name)return;db.siteName=name;save();};
 $('#siteNameCancel').onclick=()=>renderSiteName();
+// Vista del calendario: mese oppure settimana.
+var calendarMode;
+try{calendarMode=localStorage.getItem('app-cantiere-view')==='week'?'week':'month';}catch{calendarMode='month';}
+function updateCalendarTitle(isWeek){
+ const label=$('#monthLabel');$('#calendarView').classList.toggle('week-view',isWeek);
+ if(!isWeek){label.textContent=cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});return;}
+ const year=cursor.getFullYear(),ordinal=Math.ceil(cursor.getDate()/7);
+ const days=Math.round((Date.UTC(year,cursor.getMonth(),cursor.getDate())-Date.UTC(year,0,1))/86400000);
+ label.innerHTML=`<span class="week-title">${ordinal}ª W ${cursor.toLocaleDateString('it-IT',{month:'long'}).toUpperCase()} ${year}</span><small>Settimana ${Math.floor(days/7)+1} - ${year}</small>`;
+}
+function setCalendarMode(mode){calendarMode=mode;try{localStorage.setItem('app-cantiere-view',mode);}catch{}renderCalendar();}
 function renderCalendar(){
+ const isWeek=calendarMode==='week';
+ // In vista settimana il cursore è il giovedì: decide mese e anno della settimana.
+ if(isWeek)cursor.setDate(cursor.getDate()-((cursor.getDay()+6)%7)+3);
  const y=cursor.getFullYear(),m=cursor.getMonth(),first=new Date(y,m,1);
  // Griglia lunedì-domenica: parte dal lunedì della prima settimana e termina
  // la domenica dell'ultima settimana che contiene un giorno del mese.
  const offset=(first.getDay()+6)%7;
- const start=new Date(y,m,1-offset);
+ const start=isWeek?new Date(y,m,cursor.getDate()-3):new Date(y,m,1-offset);
  const daysInMonth=new Date(y,m+1,0).getDate();
- const weekCount=Math.ceil((offset+daysInMonth)/7);
- $('#monthLabel').textContent=cursor.toLocaleDateString('it-IT',{month:'long',year:'numeric'});
+ const weekCount=isWeek?1:Math.ceil((offset+daysInMonth)/7);
+ updateCalendarTitle(isWeek);
  updateMonthLinkButton();
  const names=['Lun','Mar','Mer','Gio','Ven','Sab','Dom'];let html=names.map(n=>`<div class="weekday">${n}</div>`).join('');
  const weeks=[];
@@ -286,7 +300,7 @@ function closeCalendarJump(){jumpDialog.close();}
 $('#calendarJumpClose').onclick=closeCalendarJump;$('#calendarJumpCancel').onclick=closeCalendarJump;
 $('#calendarJumpForm').onsubmit=e=>{e.preventDefault();const year=Number(jumpYear.value),monthText=jumpMonth.value.trim().toLocaleLowerCase('it-IT');let month=jumpMonths.findIndex(name=>name.toLocaleLowerCase('it-IT')===monthText);if(month<0&&/^\d{1,2}$/.test(monthText)){const n=Number(monthText);if(n>=1&&n<=12)month=n-1;}jumpMonth.setCustomValidity(month<0?'Inserisci un mese valido, ad esempio Ottobre.':'');if(!Number.isSafeInteger(year)){jumpYear.setCustomValidity('Inserisci un anno intero valido.');}else{const testDate=new Date(0);testDate.setFullYear(year,Math.max(0,month),1);testDate.setHours(12,0,0,0);jumpYear.setCustomValidity(Number.isNaN(testDate.getTime())?'L’anno inserito non è valido.':'');}if(!jumpMonth.reportValidity()||!jumpYear.reportValidity())return;const target=new Date(0);target.setFullYear(year,month,1);target.setHours(12,0,0,0);cursor=target;closeCalendarJump();renderCalendar();};
 jumpMonth.addEventListener('input',()=>jumpMonth.setCustomValidity(''));jumpYear.addEventListener('input',()=>jumpYear.setCustomValidity(''));
-$('#prevMonth').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()-1);renderCalendar()};$('#nextMonth').onclick=()=>{cursor.setDate(1);cursor.setMonth(cursor.getMonth()+1);renderCalendar()};$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');renderCalendar();openDaySummary(today)};
+const stepCalendar=dir=>{if(calendarMode==='week')cursor.setDate(cursor.getDate()+7*dir);else{cursor.setDate(1);cursor.setMonth(cursor.getMonth()+dir);}renderCalendar();};$('#prevMonth').onclick=()=>stepCalendar(-1);$('#nextMonth').onclick=()=>stepCalendar(1);$('#todayBtn').onclick=()=>{const today=todayISO();cursor=new Date(today+'T12:00:00');renderCalendar();openDaySummary(today)};
 // Trascinamento diretto sul calendario: mouse, penna e touch.
 let calendarDrag=null;
 // Lo spostamento si attiva solo tenendo premuta la barra per LONG_PRESS_MS.
@@ -588,3 +602,15 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then
 load();
 // Il pulsante delle ore ha la stessa larghezza di "Oggi".
 (()=>{const t=$('#todayBtn');if(!t||!window.ResizeObserver)return;new ResizeObserver(()=>{if(t.offsetWidth)t.parentElement.style.setProperty('--today-w',t.offsetWidth+'px');}).observe(t);})();
+
+// Pulsante TIME: scelta della vista.
+(()=>{const b=$('#timeViewBtn');if(!b)return;
+ b.onclick=()=>{const d=document.createElement('dialog');d.className='folder-dialog view-dialog';
+  d.innerHTML='<h2>Vista calendario</h2><button type="button" data-mode="week">SETTIMANA</button><button type="button" data-mode="month">MESE</button><button type="button" disabled>ANNO (in arrivo)</button><button type="button" data-cancel class="secondary">Annulla</button>';
+  d.querySelectorAll('[data-mode]').forEach(x=>{x.className=x.dataset.mode===calendarMode?'primary':'secondary';x.onclick=()=>{d.close();setCalendarMode(x.dataset.mode);};});
+  d.querySelectorAll('[disabled]').forEach(x=>x.className='secondary');
+  d.querySelector('[data-cancel]').onclick=()=>d.close();d.addEventListener('close',()=>d.remove());
+  document.body.appendChild(d);d.showModal();};
+})();
+// Con "Vai a mese e anno" in vista settimana si apre la prima settimana del mese.
+$('#calendarJumpForm').addEventListener('submit',()=>{if(calendarMode==='week'){cursor.setDate(4);renderCalendar();}});
