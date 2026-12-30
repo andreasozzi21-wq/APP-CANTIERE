@@ -720,3 +720,8 @@ button:disabled{
 .notify-row span{flex:1;}
 #pushForm input,.folder-dialog select,.folder-dialog input[type=number]{display:block;width:100%;min-width:0;height:44px;font-size:16px;}
 #pushForm .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
+
+.reminder-add{display:flex;gap:10px;margin-bottom:10px;}
+.reminder-add input,.reminder-add select{height:44px;min-width:0;font-size:16px;}
+.reminder-add input{width:90px;}
+.reminder-add select{flex:1;}
