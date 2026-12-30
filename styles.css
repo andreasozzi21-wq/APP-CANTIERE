@@ -703,3 +703,12 @@ button:disabled{
 #categoryList .categoryrow{display:flex;align-items:center;gap:12px;}
 #categoryList .categoryrow span{flex:1;min-width:0;width:auto;height:auto;background:none;overflow-wrap:anywhere;}
 #categoryList .categoryrow button{flex:0 0 96px;width:96px;}
+
+/* Finestrelle: più respiro tra titolo, etichette e campi. */
+.folder-dialog{padding:24px;}
+.folder-dialog h2{margin:0 0 22px;line-height:1.25;}
+.folder-dialog h2+p{margin:-14px 0 20px;}
+.folder-dialog .field{display:flex;flex-direction:column;gap:8px;margin:0 0 18px;}
+.folder-dialog .field label{margin:0;line-height:1.3;}
+.folder-dialog .type-timed{margin:2px 0 4px;}
+.folder-dialog .folder-actions{margin-top:24px;flex-wrap:wrap;}
