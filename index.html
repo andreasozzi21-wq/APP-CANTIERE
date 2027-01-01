@@ -77,17 +77,29 @@
         <div class="actions"><button id="exportBtn" class="secondary">Esporta backup JSON</button><label class="secondary filelabel">Importa backup<input id="importFile" type="file" accept="application/json"></label></div>
       </div>
       <div class="panel">
-        <h3>Notifiche</h3>
+        <h3>Server e notifiche</h3>
         <p>Dati del server cloud. Restano solo su questo dispositivo.</p>
         <form id="pushForm">
           <div class="field"><label for="pushUrl">Indirizzo del server</label><input id="pushUrl" type="url" autocapitalize="off" placeholder="https://..."></div>
-          <div class="field"><label for="pushKey">Chiave</label><input id="pushKey" type="password" autocomplete="off"></div>
+          <div class="field"><label for="pushKey">Codice di accesso</label><input id="pushKey" type="password" autocomplete="off"></div>
           <div class="field"><label for="pushBase">Ora di riferimento per lavori senza orario</label><input id="pushBase" type="time" value="08:00"></div>
           <div class="actions"><button type="submit" class="primary">Attiva notifiche</button><button type="button" class="secondary" id="pushTest">Invia prova</button></div>
         </form>
         <p class="small" id="pushStatus">Notifiche non attive.</p>
       </div>
-      <div class="panel"><h3>Stato</h3><p id="offlineStatus">Controllo funzionamento offline…</p><p class="small">Questa è una prima versione di prova. La sincronizzazione con il NAS sarà aggiunta in una fase successiva.</p></div>
+      <div class="panel">
+        <h3>Condivisione tra dispositivi</h3>
+        <p>Usa l’indirizzo e il codice inseriti sopra.</p>
+        <button type="button" class="primary" id="syncStart">Attiva condivisione</button>
+        <p class="small" id="syncStatus">Condivisione non attiva.</p>
+        <details><summary>Utenti (solo amministratore)</summary>
+          <button type="button" class="secondary" id="userShow">Mostra utenti</button>
+          <div id="userList"></div>
+          <form id="userForm" class="inlineform"><input id="userName" maxlength="40" placeholder="Nome persona o dispositivo" required><button class="primary">Crea codice</button></form>
+          <div id="userCodeBox" hidden><p class="small">Codice da consegnare (si vede solo ora):</p><input id="userCode" readonly></div>
+        </details>
+      </div>
+      <div class="panel"><h3>Stato</h3><p id="offlineStatus">Controllo funzionamento offline…</p><p class="small">Questa è una prima versione di prova. </p></div>
     </section>
   </main>
 

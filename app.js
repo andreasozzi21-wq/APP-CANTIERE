@@ -653,7 +653,7 @@ $('#importFile').onchange=async e=>{
  e.target.value='';
 };
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(()=>$('#offlineStatus').textContent='Pronta per la cache offline dopo il primo caricamento.').catch(()=>$('#offlineStatus').textContent='Cache offline non disponibile in questa anteprima.');
-load();
+const loaded=load();
 // Il pulsante delle ore ha la stessa larghezza di "Oggi".
 (()=>{const t=$('#todayBtn');if(!t||!window.ResizeObserver)return;new ResizeObserver(()=>{if(t.offsetWidth)t.parentElement.style.setProperty('--today-w',t.offsetWidth+'px');}).observe(t);})();
 
@@ -748,7 +748,7 @@ async function syncReminders(){
  }catch(e){setPushStatus('Avvisi non aggiornati: '+e.message);}
 }
 let syncTimer=null;
-const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(syncReminders,800);};
+const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{await cloudSync();await syncReminders();},800);};
 const saveLocal=save;
 save=function(...args){return saveLocal(...args).then(ok=>{queueSync();return ok;});};
 addEventListener('online',queueSync);
@@ -796,3 +796,90 @@ function bindEditorReminders(initial){
  box.querySelector('.reminder-btn').onclick=()=>{const n=Math.floor(Number(box.querySelector('.reminder-n').value)),unit=box.querySelector('.reminder-unit').value;if(!(n>=0&&n<=999))return alert('Inserisci un numero da 0 a 999.');if(!list.some(r=>r.n===n&&r.unit===unit))list.push({n,unit});draw();};
  draw();
 }
+
+// Condivisione tra dispositivi: ogni elemento è un record; si inviano solo quelli cambiati.
+const SYNC_KEY='app-cantiere-sync';
+const syncState=()=>{try{return JSON.parse(localStorage.getItem(SYNC_KEY))||{};}catch{return{};}};
+const storeSync=v=>localStorage.setItem(SYNC_KEY,JSON.stringify(v));
+const setSyncStatus=t=>{const el=$('#syncStatus');if(el)el.textContent=t;};
+function flatData(data){
+ const m=new Map(),put=(k,v)=>m.set(k,JSON.stringify(v));
+ (data.works||[]).forEach(w=>{const{tasks,extraActivities,...rest}=w;put('w:'+w.id,rest);(tasks||[]).forEach(t=>put(`t:${w.id}:${t.id}`,t));(extraActivities||[]).forEach(t=>put(`x:${w.id}:${t.id}`,t));});
+ (data.commitments||[]).forEach(x=>put('c:'+x.id,x));(data.notes||[]).forEach(x=>put('n:'+x.id,x));(data.categories||[]).forEach(x=>put('k:'+x.id,x));(data.workTypes||[]).forEach(x=>put('y:'+x.id,x));
+ Object.entries(data.monthLinks||{}).forEach(([k,v])=>put('m:'+k,v));
+ if(data.siteName!==undefined)put('s:siteName',data.siteName);
+ return m;
+}
+function buildData(records){
+ const data={works:[],commitments:[],notes:[],categories:[],workTypes:[],monthLinks:{}},works=new Map(),children=[];
+ const lists={c:'commitments',n:'notes',k:'categories',y:'workTypes'};
+ records.forEach((json,key)=>{const [kind,a]=key.split(':'),v=JSON.parse(json);
+  if(kind==='w'){const w={...v,tasks:[],extraActivities:[]};works.set(a,w);data.works.push(w);}
+  else if(kind==='t'||kind==='x')children.push([kind,a,v]);
+  else if(kind==='m')data.monthLinks[a]=v;
+  else if(kind==='s')data.siteName=v;
+  else if(lists[kind])data[lists[kind]].push(v);});
+ children.forEach(([kind,id,v])=>works.get(id)?.[kind==='t'?'tasks':'extraActivities'].push(v));
+ const types=new Set([...DEFAULT_WORK_TYPES,...data.workTypes].map(t=>t.id));
+ data.works.forEach(w=>{if(w.workType&&!types.has(w.workType))w.workType='lavoro';});
+ return data;
+}
+let syncing=false;
+async function cloudSync(){
+ await loaded;
+ const state=syncState();
+ if(!state.active||syncing||blockedData!==null||!navigator.onLine||document.querySelector('dialog[open]'))return;
+ syncing=true;
+ try{
+  const base=state.base||{},sent=flatData(db),changes=[];
+  sent.forEach((v,k)=>{if(base[k]!==v)changes.push({k,v});});
+  Object.keys(base).forEach(k=>{if(!sent.has(k))changes.push({k,v:null});});
+  const part=changes.slice(0,400);
+  const res=await server('/data',{since:state.rev||0,changes:part});
+  // una finestra aperta nel frattempo: si applica al giro successivo
+  if(document.querySelector('dialog[open]'))return;
+  const now=flatData(db),next={...base};
+  part.forEach(c=>{if(c.v===null)delete next[c.k];else next[c.k]=c.v;});
+  let changed=false;
+  res.rows.forEach(({k,v})=>{
+   const edited=now.get(k)!==sent.get(k);
+   if(v===null)delete next[k];else next[k]=v;
+   if(edited)return;
+   if(v===null){if(now.delete(k))changed=true;}else if(now.get(k)!==v){now.set(k,v);changed=true;}
+  });
+  if(changed){const previous=db;db={...db,...buildData(now)};if(await saveLocal()===false){db=previous;render();throw new Error('dati ricevuti non validi');}queueSync();}
+  storeSync({...state,rev:res.rev,base:next});
+  if(changes.length>part.length)queueSync();
+  setSyncStatus('Sincronizzato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
+ }catch(e){setSyncStatus('Non sincronizzato: '+e.message);}
+ finally{syncing=false;}
+}
+async function startSync(){
+ const remote=await server('/data',{since:0});
+ await loaded;
+ if(remote.rows.length){
+  if(!confirm('Sul server ci sono già dei dati condivisi. I dati di questo dispositivo saranno sostituiti (hai un backup?). Continuare?'))return false;
+  const records=new Map(remote.rows.filter(r=>r.v!==null).map(r=>[r.k,r.v]));
+  const previous=db;db={...db,siteName:undefined,...buildData(records)};if(db.siteName===undefined)delete db.siteName;
+  if(await saveLocal(true)===false){db=previous;render();throw new Error('dati ricevuti non validi');}
+  storeSync({active:true,rev:remote.rev,base:Object.fromEntries(records)});
+ }else{
+  if(!confirm('Il server è vuoto: i dati di questo dispositivo diventeranno quelli condivisi. Continuare?'))return false;
+  storeSync({active:true,rev:0,base:{}});
+ }
+ await cloudSync();return true;
+}
+async function manageUsers(body){
+ const res=await server('/users',body||{}),box=$('#userList');
+ box.innerHTML=res.users.map(n=>`<div class="notify-row"><span>${escapeHTML(n)}</span><button type="button" class="danger" data-user="${escapeHTML(n)}">Rimuovi</button></div>`).join('')||'<p class="small">Nessun utente.</p>';
+ box.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>{if(confirm(`Togliere l’accesso a ${b.dataset.user}?`))manageUsers({remove:b.dataset.user}).catch(e=>alert(e.message));});
+ if(res.code){$('#userCode').value=res.code;$('#userCodeBox').hidden=false;}
+}
+(()=>{if(!$('#syncStart'))return;
+ const store=()=>{const url=$('#pushUrl').value.trim(),key=$('#pushKey').value.trim();if(!/^https:\/\//.test(url)&&!/^http:\/\/localhost/.test(url)||!key){alert('Inserisci l’indirizzo del server e il codice.');return false;}setPushConfig({...pushConfig(),url,key});return true;};
+ if(syncState().active)setSyncStatus('Condivisione attiva.');
+ $('#syncStart').onclick=async()=>{if(!store())return;try{if(await startSync())alert('Condivisione attivata.');}catch(e){alert(e.message);}};
+ $('#userForm').onsubmit=async e=>{e.preventDefault();if(!store())return;try{await manageUsers({add:$('#userName').value.trim()});$('#userName').value='';}catch(x){alert(x.message);}};
+ $('#userShow').onclick=()=>{if(store())manageUsers().catch(e=>alert(e.message));};
+})();
+setInterval(()=>{if(!document.hidden)cloudSync();},30000);

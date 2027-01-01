@@ -725,3 +725,6 @@ button:disabled{
 .reminder-add input,.reminder-add select{height:44px;min-width:0;font-size:16px;}
 .reminder-add input{width:90px;}
 .reminder-add select{flex:1;}
+
+#userCode{width:100%;font-size:16px;}
+#userForm{margin-top:10px;}
