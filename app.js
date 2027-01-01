@@ -87,6 +87,8 @@ function workIntervals(w){const raw=[{start:w.start,end:w.end},...(Array.isArray
 function workIntervalsText(w){return workIntervals(w).map((r,i)=>`${i+1}° intervallo: ${fmt(r.start)} – ${fmt(r.end)}`).join(' · ');}
 function workOverallPeriodText(w){const ranges=workIntervals(w);if(!ranges.length)return '';const first=ranges.reduce((a,r)=>r.start<a?r.start:a,ranges[0].start);const last=ranges.reduce((a,r)=>r.end>a?r.end:a,ranges[0].end);return `${fmt(first)} – ${fmt(last)}`;}
 function workCalendarIntervals(w){const sorted=workIntervals(w).slice().sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)),merged=[];sorted.forEach(r=>{const last=merged[merged.length-1];if(last&&r.start<=shiftDate(last.end,1)){if(r.end>last.end)last.end=r.end;}else merged.push({...r});});return merged;}
+// Nei festivi le barre si interrompono, ma un periodo fatto solo di giorni festivi va mostrato.
+function isWorkVisibleOn(w,iso){if(!isNonWorkingDate(iso))return isWorkScheduledOn(w,iso);return workIntervals(w).some(r=>{if(r.start>iso||r.end<iso)return false;for(let d=r.start;d<=r.end;d=shiftDate(d,1))if(!isNonWorkingDate(d))return false;return true;});}
 function isWorkScheduledOn(w,iso){return workIntervals(w).some(r=>r.start<=iso&&r.end>=iso);}
 const workTypePrefixes = {presa_visione:'P.V', lavoro:'', riunione:'MEET', offerta:'OFFERT.', ferie:'FERIE'};
 const workPalette = ['#795548','#F57C00','#FFC107','#F9E547','#A3D900','#2E7D32','#00A86B','#008C8C','#00A6D6','#29B6F6','#1565C0','#3949AB','#6A1B9A','#9C27B0','#607D8B'];
@@ -266,7 +268,7 @@ function renderGrid(){
     const clippedStart=range.start<weekStart?weekStart:range.start,clippedEnd=range.end>weekEnd?weekEnd:range.end;
     let runStart=null,runEnd=null;
     for(let date=clippedStart;date<=clippedEnd;date=shiftDate(date,1)){
-     if(isNonWorkingDate(date)){
+     if(isNonWorkingDate(date)&&!isWorkVisibleOn(w,date)){
       if(runStart){activeWorks.push({work:w,start:runStart,end:runEnd,lane,showLabel:true});runStart=null;runEnd=null;}
      }else{if(!runStart)runStart=date;runEnd=date;}
     }
@@ -327,7 +329,7 @@ function openDaySummary(iso){
  db.works.forEach(w=>{
   const workType=w.workType||'lavoro',isFerie=workType==='ferie',workColor=isFerie?'#D32F2F':(w.color||'#1976D2');
   const workBg=isFerie?'rgba(211,47,47,.13)':tint(workColor),workBorder=isFerie?'rgba(211,47,47,.55)':borderTint(workColor);
-  if(isWorkScheduledOn(w,iso)&&!isNonWorkingDate(iso))entries.push({kind:'work',id:w.id,title:workLabel(w),subtitle:`Lavoro · ${workIntervalsText(w)}`,parent:w.title,background:workBg,borderColor:workBorder});
+  if(isWorkVisibleOn(w,iso))entries.push({kind:'work',id:w.id,title:workLabel(w),subtitle:`Lavoro · ${workIntervalsText(w)}`,parent:w.title,background:workBg,borderColor:workBorder});
   (w.tasks||[]).forEach(a=>{const start=a.startDate||a.date||'',end=a.endDate||a.date||start;if(start&&start<=iso&&end>=iso){const prefix=workTypePrefixes[workType]||'';entries.push({kind:'daily',id:a.id,workId:w.id,title:a.text||'Attività giornaliera',subtitle:`Attività giornaliera · ${prefix?prefix+' ':''}${w.title}${a.done?' · Completata':''}`,parent:w.title,background:workBg,borderColor:workBorder});}});
   (w.extraActivities||[]).forEach(a=>{const start=a.startDate||a.date||'',end=a.endDate||a.date||start;if(start&&start<=iso&&end>=iso){const prefix=workTypePrefixes[workType]||'';entries.push({kind:'extra',id:a.id,workId:w.id,title:a.title||'Attività extra',subtitle:`Attività extra commessa · ${prefix?prefix+' ':''}${w.title}${a.done?' · Completata':''}`,parent:w.title,background:workBg,borderColor:workBorder});}});
  });
