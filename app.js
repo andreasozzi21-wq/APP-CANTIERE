@@ -752,7 +752,7 @@ async function syncReminders(){
 let syncTimer=null;
 const queueSync=()=>{clearTimeout(syncTimer);syncTimer=setTimeout(async()=>{await cloudSync();await syncReminders();},800);};
 const saveLocal=save;
-save=function(...args){return saveLocal(...args).then(ok=>{queueSync();return ok;});};
+save=function(...args){if(isReadonly()){db=cloneData(lastSavedDb);render();alert('Accesso in sola lettura: non puoi modificare.');return Promise.resolve(false);}return saveLocal(...args).then(ok=>{queueSync();return ok;});};
 addEventListener('online',queueSync);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)queueSync();});
 function setPushStatus(text){const el=$('#pushStatus');if(el)el.textContent=text;}
@@ -836,8 +836,11 @@ async function cloudSync(){
   const base=state.base||{},sent=flatData(db),changes=[];
   sent.forEach((v,k)=>{if(base[k]!==v)changes.push({k,v});});
   Object.keys(base).forEach(k=>{if(!sent.has(k))changes.push({k,v:null});});
-  const part=changes.slice(0,400);
+  let part=state.readonly?[]:changes.slice(0,400);
   const res=await server('/data',{since:state.rev||0,changes:part});
+  // ruolo cambiato dall'amministratore
+  if(!!res.readonly!==!!state.readonly){storeSync(res.readonly?{active:true,readonly:true,rev:0,base:{}}:{...state,readonly:false});applyRole();if(res.readonly){db={...db,works:[],commitments:[],notes:[]};queueSync();return;}}
+  if(res.readonly)part=[];
   // una finestra aperta nel frattempo: si applica al giro successivo
   if(document.querySelector('dialog[open]'))return;
   const now=flatData(db),next={...base};
@@ -846,12 +849,12 @@ async function cloudSync(){
   res.rows.forEach(({k,v})=>{
    const edited=now.get(k)!==sent.get(k);
    if(v===null)delete next[k];else next[k]=v;
-   if(edited)return;
+   if(edited&&!res.readonly)return;
    if(v===null){if(now.delete(k))changed=true;}else if(now.get(k)!==v){now.set(k,v);changed=true;}
   });
   if(changed){const previous=db;db={...db,...buildData(now)};if(await saveLocal()===false){db=previous;render();throw new Error('dati ricevuti non validi');}queueSync();}
-  storeSync({...state,rev:res.rev,base:next});
-  if(changes.length>part.length)queueSync();
+  storeSync({...state,readonly:!!res.readonly,rev:res.rev,base:next});
+  if(!res.readonly&&changes.length>part.length)queueSync();
   setSyncStatus('Sincronizzato alle '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}));
  }catch(e){setSyncStatus('Non sincronizzato: '+e.message);}
  finally{syncing=false;}
@@ -859,12 +862,12 @@ async function cloudSync(){
 async function startSync(){
  const remote=await server('/data',{since:0});
  await loaded;
- if(remote.rows.length){
+ if(remote.rows.length||remote.readonly){
   if(!confirm('Sul server ci sono già dei dati condivisi. I dati di questo dispositivo saranno sostituiti (hai un backup?). Continuare?'))return false;
   const records=new Map(remote.rows.filter(r=>r.v!==null).map(r=>[r.k,r.v]));
   const previous=db;db={...db,siteName:undefined,...buildData(records)};if(db.siteName===undefined)delete db.siteName;
   if(await saveLocal(true)===false){db=previous;render();throw new Error('dati ricevuti non validi');}
-  storeSync({active:true,rev:remote.rev,base:Object.fromEntries(records)});
+  storeSync({active:true,readonly:!!remote.readonly,rev:remote.rev,base:Object.fromEntries(records)});applyRole();
  }else{
   if(!confirm('Il server è vuoto: i dati di questo dispositivo diventeranno quelli condivisi. Continuare?'))return false;
   storeSync({active:true,rev:0,base:{}});
@@ -873,7 +876,7 @@ async function startSync(){
 }
 async function manageUsers(body){
  const res=await server('/users',body||{}),box=$('#userList');
- box.innerHTML=res.users.map(n=>`<div class="notify-row"><span>${escapeHTML(n)}</span><button type="button" class="danger" data-user="${escapeHTML(n)}">Rimuovi</button></div>`).join('')||'<p class="small">Nessun utente.</p>';
+ box.innerHTML=res.users.map(u=>`<div class="notify-row"><span>${escapeHTML(u.name)} · ${u.viewer?'sola lettura':'completo'}</span><button type="button" class="danger" data-user="${escapeHTML(u.name)}">Rimuovi</button></div>`).join('')||'<p class="small">Nessun utente.</p>';
  box.querySelectorAll('[data-user]').forEach(b=>b.onclick=()=>{if(confirm(`Togliere l’accesso a ${b.dataset.user}?`))manageUsers({remove:b.dataset.user}).catch(e=>alert(e.message));});
  if(res.code){$('#userCode').value=res.code;$('#userCodeBox').hidden=false;}
 }
@@ -881,7 +884,12 @@ async function manageUsers(body){
  const store=()=>{const url=$('#pushUrl').value.trim(),key=$('#pushKey').value.trim();if(!/^https:\/\//.test(url)&&!/^http:\/\/localhost/.test(url)||!key){alert('Inserisci l’indirizzo del server e il codice.');return false;}setPushConfig({...pushConfig(),url,key});return true;};
  if(syncState().active)setSyncStatus('Condivisione attiva.');
  $('#syncStart').onclick=async()=>{if(!store())return;try{if(await startSync())alert('Condivisione attivata.');}catch(e){alert(e.message);}};
- $('#userForm').onsubmit=async e=>{e.preventDefault();if(!store())return;try{await manageUsers({add:$('#userName').value.trim()});$('#userName').value='';}catch(x){alert(x.message);}};
+ $('#userForm').onsubmit=async e=>{e.preventDefault();if(!store())return;try{await manageUsers({add:$('#userName').value.trim(),viewer:$('#userRole').value==='viewer'});$('#userName').value='';}catch(x){alert(x.message);}};
  $('#userShow').onclick=()=>{if(store())manageUsers().catch(e=>alert(e.message));};
 })();
 setInterval(()=>{if(!document.hidden)cloudSync();},30000);
+
+// Sola lettura: si consulta e si aprono i file, senza modificare.
+function isReadonly(){return !!syncState().readonly;}
+function applyRole(){document.body.classList.toggle('readonly',isReadonly());}
+applyRole();

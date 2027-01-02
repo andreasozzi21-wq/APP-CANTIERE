@@ -728,3 +728,9 @@ button:disabled{
 
 #userCode{width:100%;font-size:16px;}
 #userForm{margin-top:10px;}
+
+/* Sola lettura: nascosti i comandi che modificano. */
+body.readonly :is([data-create],#daySummaryAddWork,#editWork,#notifyBtn,.workcard-delete,.task-extra-delete,[data-add-activity],#deleteBtn,#activityDelete,#activityEnableEdit,#categoriesPanel,#linksPanel,#siteNameForm,.filelabel),
+body.readonly :is(#editorForm,#activityForm) button[type=submit]{display:none!important;}
+body.readonly #detailBody input[type=checkbox]{pointer-events:none;}
+#userRole{height:44px;font-size:16px;}

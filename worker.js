@@ -1,4 +1,4 @@
-// APP CANTIERE - server notifiche (Cloudflare Worker + D1 "DB" + segreto APP_KEY + Cron * * * * *)
+// APP CANTIERE - server dati condivisi e notifiche (Cloudflare Worker + D1 "DB" + segreto APP_KEY + Cron * * * * *)
 const ORIGINS = ['https://andreasozzi21-wq.github.io', 'http://localhost:8000'];
 const te = new TextEncoder();
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -10,6 +10,10 @@ const EC = { name: 'ECDH', namedCurve: 'P-256' };
 async function setup(db) {
   await db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS records (k TEXT PRIMARY KEY, v TEXT, rev INTEGER)'),
+    db.prepare('CREATE TABLE IF NOT EXISTS users (name TEXT PRIMARY KEY, hash TEXT)'),
+    db.prepare("INSERT OR IGNORE INTO config VALUES ('rev', '0')"),
+    db.prepare('CREATE TABLE IF NOT EXISTS viewers (name TEXT PRIMARY KEY)'),
     db.prepare('CREATE TABLE IF NOT EXISTS devices (id TEXT PRIMARY KEY, sub TEXT)'),
     db.prepare('CREATE TABLE IF NOT EXISTS reminders (device TEXT, id TEXT, at INTEGER, title TEXT, body TEXT, sent INTEGER DEFAULT 0, PRIMARY KEY (device, id))')
   ]);
@@ -51,10 +55,42 @@ export default {
     const cors = { 'Access-Control-Allow-Origin': ORIGINS.includes(origin) ? origin : ORIGINS[0], 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
     const reply = (obj, status = 200) => new Response(JSON.stringify(obj), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
     if (req.method === 'OPTIONS') return new Response(null, { headers: cors });
-    if (!env.APP_KEY || req.headers.get('Authorization') !== 'Bearer ' + env.APP_KEY) return reply({ error: 'Chiave errata' }, 401);
     try {
+      if (!env.APP_KEY) return reply({ error: 'APP_KEY mancante sul server' }, 500);
       const path = new URL(req.url).pathname, db = env.DB;
       await setup(db);
+      const token = (req.headers.get('Authorization') || '').slice(7);
+      const hash = async t => b64(await crypto.subtle.digest('SHA-256', te.encode(t)));
+      const admin = token === env.APP_KEY;
+      const user = admin ? null : await db.prepare('SELECT name FROM users WHERE hash=?').bind(await hash(token)).first();
+      if (!admin && !user) return reply({ error: 'Codice non autorizzato' }, 401);
+      const readonly = !!user && !!await db.prepare('SELECT name FROM viewers WHERE name=?').bind(user.name).first();
+      if (path === '/users') {
+        if (!admin) return reply({ error: 'Solo l’amministratore' }, 403);
+        const { add, remove, viewer } = await req.json();
+        let code;
+        if (add) {
+          code = b64(crypto.getRandomValues(new Uint8Array(18)));
+          await db.prepare('INSERT OR REPLACE INTO users VALUES (?, ?)').bind(String(add).slice(0, 40), await hash(code)).run();
+          await db.prepare('DELETE FROM viewers WHERE name=?').bind(String(add).slice(0, 40)).run();
+          if (viewer) await db.prepare('INSERT INTO viewers VALUES (?)').bind(String(add).slice(0, 40)).run();
+        }
+        if (remove) await db.batch([db.prepare('DELETE FROM users WHERE name=?').bind(remove), db.prepare('DELETE FROM viewers WHERE name=?').bind(remove)]);
+        const { results } = await db.prepare('SELECT name, (name IN (SELECT name FROM viewers)) AS viewer FROM users ORDER BY name').all();
+        return reply({ users: results.map(r => ({ name: r.name, viewer: !!r.viewer })), code });
+      }
+      if (path === '/data') {
+        const { since = 0, changes = [] } = await req.json();
+        if (changes.length && !readonly) await db.batch([
+          db.prepare("UPDATE config SET v = CAST(v AS INTEGER) + 1 WHERE k='rev'"),
+          db.prepare("INSERT OR REPLACE INTO records (k, v, rev) SELECT json_extract(value, '$.k'), json_extract(value, '$.v'), (SELECT CAST(v AS INTEGER) FROM config WHERE k='rev') FROM json_each(?)").bind(JSON.stringify(changes))
+        ]);
+        const [rows, top] = await db.batch([
+          db.prepare('SELECT k, v FROM records WHERE rev > ? ORDER BY rev, rowid').bind(since),
+          db.prepare("SELECT CAST(v AS INTEGER) AS rev FROM config WHERE k='rev'")
+        ]);
+        return reply({ rev: top.results[0].rev, rows: rows.results, readonly });
+      }
       if (path === '/key') return reply({ key: (await vapid(db)).pub });
       const { device, subscription, reminders } = await req.json();
       if (!device) return reply({ error: 'Dispositivo mancante' }, 400);
@@ -63,7 +99,7 @@ export default {
         const list = (reminders || []).slice(0, 300), ids = JSON.stringify(list.map(r => r.id));
         await db.batch([
           db.prepare('DELETE FROM reminders WHERE device=? AND id NOT IN (SELECT value FROM json_each(?))').bind(device, ids),
-          ...list.map(r => db.prepare('INSERT INTO reminders (device,id,at,title,body) VALUES (?,?,?,?,?) ON CONFLICT(device,id) DO UPDATE SET title=excluded.title, body=excluded.body').bind(device, r.id, r.at, String(r.title).slice(0, 160), String(r.body).slice(0, 200)))
+          db.prepare("INSERT INTO reminders (device, id, at, title, body) SELECT ?, json_extract(value, '$.id'), json_extract(value, '$.at'), substr(json_extract(value, '$.title'), 1, 160), substr(json_extract(value, '$.body'), 1, 200) FROM json_each(?) WHERE true ON CONFLICT(device, id) DO UPDATE SET title=excluded.title, body=excluded.body").bind(device, JSON.stringify(list))
         ]);
         return reply({ ok: true, count: list.length });
       }

@@ -95,7 +95,7 @@
         <details><summary>Utenti (solo amministratore)</summary>
           <button type="button" class="secondary" id="userShow">Mostra utenti</button>
           <div id="userList"></div>
-          <form id="userForm" class="inlineform"><input id="userName" maxlength="40" placeholder="Nome persona o dispositivo" required><button class="primary">Crea codice</button></form>
+          <form id="userForm" class="inlineform"><input id="userName" maxlength="40" placeholder="Nome persona o dispositivo" required><select id="userRole" aria-label="Tipo di accesso"><option value="viewer">Sola lettura</option><option value="full">Accesso completo</option></select><button class="primary">Crea codice</button></form>
           <div id="userCodeBox" hidden><p class="small">Codice da consegnare (si vede solo ora):</p><input id="userCode" readonly></div>
         </details>
       </div>
